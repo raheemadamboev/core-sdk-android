@@ -23,9 +23,10 @@ The Gradle daemon runs on Corretto 21 (`gradle/gradle-daemon-jvm.properties`, pr
 
 ## Build setup
 
-- AGP 9 with built-in Kotlin, so there is no `org.jetbrains.kotlin.android` plugin. Kotlin compiler options go in the `tasks.withType<KotlinCompile>` block of `CoreSDKAndroid/build.gradle.kts`. That block opts the whole module in to `ExperimentalEncodingApi` and `ExperimentalCoroutinesApi`, so the code needs no `@OptIn` for them.
-- SDK levels come from `sdk-min`, `sdk-compile` and `sdk-target` in `gradle/libs.versions.toml`. A library has no target SDK of its own, so `sdk-target` only feeds `lint {}`.
-- `consumerProguardFiles` points at `proguard-rules.pro`, so the rules in that file ship to every consuming app. `consumer-rules.pro` is empty and unused. The library itself is not minified.
+- AGP 9 with built-in Kotlin, so there is no `org.jetbrains.kotlin.android` plugin. Kotlin compiler options go in the `tasks.withType<KotlinCompile>` block of `CoreSDKAndroid/build.gradle.kts`. That block opts the whole module in to `ExperimentalCoroutinesApi`, so the code needs no `@OptIn` for it.
+- SDK levels come from `sdk-min`, `sdk-compile-major`, `sdk-compile-minor` and `sdk-target` in `gradle/libs.versions.toml`. A library has no target SDK of its own, so `sdk-target` only feeds `lint {}`.
+- `aarMetadata.minCompileSdk` is set to `sdk-compile-major`, so consumers can compile against the major release although the library compiles against a minor one. Without it AGP would ask every consumer for the same minor level. Raise it, minor level included, when the public API or an inline function starts to use something added in a minor release; no check catches that.
+- `consumerProguardFiles` points at `proguard-rules.pro`, so the rules in that file ship to every consuming app. Its `-dontwarn` for `org.junit.jupiter.api.extension` is there because `MainDispatcherExtension` implements JUnit interfaces that apps do not ship; without it R8 fails in every app that keeps all classes of this library, as Gravity apps do. `consumer-rules.pro` is empty and unused. The library itself is not minified.
 - Every dependency is `implementation`, so consumers compile against `kotlin-stdlib` only. A consumer that uses a type from a dependency (`Flow`, `ActivityResultLauncher`, `TestDispatcher`, `JsonElement`) declares that dependency itself.
 - The test helpers in `coroutine/dispatcher` ship in `src/main`. That is why `kotlinx-coroutines-test` is `implementation` and the JUnit Jupiter API is `compileOnly`: consumers bring their own JUnit 5.
 - `kotlin-reflect` is there for `Any?.toJsonElement()`, which looks up serializers through `KClass.createType()`.
@@ -65,4 +66,4 @@ Production apps depend on this library.
 
 ## OpenSpec
 
-OpenSpec is set up (`openspec/config.yaml` with the `spec-driven` schema; `/opsx:*` commands and `openspec-*` skills in `.claude/`), but `openspec/specs/` and `openspec/changes/` are still empty.
+OpenSpec is set up (`openspec/config.yaml` with the `spec-driven` schema; `/opsx:*` commands and `openspec-*` skills in `.claude/`). `openspec/specs/` holds the current specs, and finished changes are in `openspec/changes/archive/`.

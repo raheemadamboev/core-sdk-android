@@ -59,7 +59,7 @@ class PreferencesImp(
 
             val processedValue = if (encrypted) crypto.encrypt(value) else value
             if (processedValue == null) {
-                Timber.e("upsertStringImp(): value is null after encrypting! Encryption error. Aborted the operation. Original value: <$value>.")
+                Timber.e("upsertStringImp(): value is null after encrypting! Encryption error. Aborted the operation.")
                 return@withContext
             }
 
