@@ -10,12 +10,18 @@ android {
     namespace = "xyz.teamgravity.coresdkandroid"
 
     compileSdk {
-        version = release(libs.versions.sdk.compile.get().toInt())
+        version = release(libs.versions.sdk.compile.major.get().toInt()) {
+            minorApiLevel = libs.versions.sdk.compile.minor.get().toInt()
+        }
     }
 
     defaultConfig {
         minSdk = libs.versions.sdk.min.get().toInt()
         consumerProguardFiles.add(file("proguard-rules.pro"))
+
+        aarMetadata {
+            minCompileSdk = libs.versions.sdk.compile.major.get().toInt()
+        }
     }
 
     lint {
@@ -91,7 +97,6 @@ publishing {
 tasks.withType<KotlinCompile>().configureEach {
     compilerOptions {
         freeCompilerArgs.addAll(
-            "-opt-in=kotlin.io.encoding.ExperimentalEncodingApi",
             "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi"
         )
     }

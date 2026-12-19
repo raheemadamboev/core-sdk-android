@@ -108,4 +108,34 @@ object BuildUtil {
     fun atLeast36(): Boolean {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
     }
+
+    /**
+     * Checks if device is running at least on Cinnamon Bun (Android 17).
+     *
+     * @return true if device is running on API 37 (Android 17) or above, false otherwise.
+     */
+    @ChecksSdkIntAtLeast(Build.VERSION_CODES.CINNAMON_BUN)
+    fun atLeast37(): Boolean {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN
+    }
+
+    /**
+     * Checks if device is running at least on the first minor release of Cinnamon Bun (Android 17 QPR1).
+     *
+     * @return true if device is running on API 37.1 (Android 17 QPR1) or above, false otherwise.
+     */
+    @ChecksSdkIntAtLeast(Build.VERSION_CODES_FULL.CINNAMON_BUN_1)
+    fun atLeast37Minor1(): Boolean {
+        return atLeast36() && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.CINNAMON_BUN_1
+    }
+
+    /**
+     * Checks if device is running at least on the second minor release of Cinnamon Bun (Android 17 QPR2).
+     *
+     * @return true if device is running on API 37.2 (Android 17 QPR2) or above, false otherwise.
+     */
+    @ChecksSdkIntAtLeast(Build.VERSION_CODES_FULL.CINNAMON_BUN_2)
+    fun atLeast37Minor2(): Boolean {
+        return atLeast36() && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.CINNAMON_BUN_2
+    }
 }
