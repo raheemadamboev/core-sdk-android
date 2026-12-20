@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.library)
     alias(libs.plugins.serialization)
     alias(libs.plugins.junit)
+    alias(libs.plugins.kover)
     id("maven-publish")
 }
 
@@ -96,6 +97,16 @@ publishing {
 
             afterEvaluate {
                 from(components["release"])
+            }
+        }
+    }
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                classes("*.BuildConfig")
             }
         }
     }

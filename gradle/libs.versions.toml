@@ -15,6 +15,7 @@ turbine = "1.2.1"
 android = "9.5.3"
 kotlin = "2.5.0"
 junit-android = "2.0.2"
+kover = "0.9.11"
 
 sdk-min = "26"
 sdk-compile-major = "37"
@@ -48,3 +49,4 @@ turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine
 library = { id = "com.android.library", version.ref = "android" }
 serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 junit = { id = "de.mannodermaus.android-junit5", version.ref = "junit-android" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
