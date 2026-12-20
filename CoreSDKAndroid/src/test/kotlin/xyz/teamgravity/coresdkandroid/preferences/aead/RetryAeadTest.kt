@@ -1,4 +1,4 @@
-package xyz.teamgravity.coresdkandroid.preferences
+package xyz.teamgravity.coresdkandroid.preferences.aead
 
 import assertk.assertFailure
 import assertk.assertThat
@@ -10,6 +10,9 @@ import assertk.assertions.isSameInstanceAs
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 import xyz.teamgravity.coresdkandroid.coroutine.dispatcher.MainDispatcherExtension
+import xyz.teamgravity.coresdkandroid.preferences.FakeAead
+import xyz.teamgravity.coresdkandroid.preferences.exception.KeystoreKeyMissingException
+import xyz.teamgravity.coresdkandroid.preferences.exception.KeystoreUnavailableException
 import java.security.ProviderException
 import javax.crypto.BadPaddingException
 import javax.crypto.KeyGenerator

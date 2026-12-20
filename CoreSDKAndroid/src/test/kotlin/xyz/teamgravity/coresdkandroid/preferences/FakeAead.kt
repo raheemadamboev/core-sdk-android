@@ -1,6 +1,7 @@
 package xyz.teamgravity.coresdkandroid.preferences
 
 import com.google.crypto.tink.Aead
+import xyz.teamgravity.coresdkandroid.preferences.exception.KeystoreKeyMissingException
 import java.security.GeneralSecurityException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator

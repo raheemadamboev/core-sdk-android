@@ -5,6 +5,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import xyz.teamgravity.coresdkandroid.coroutine.dispatcher.DispatcherProvider
+import xyz.teamgravity.coresdkandroid.preferences.legacy.FakeLegacyDecryptor
 import java.io.File
 
 class PreferencesTestStores(

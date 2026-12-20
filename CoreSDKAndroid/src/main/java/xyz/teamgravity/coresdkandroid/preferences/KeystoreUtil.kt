@@ -1,5 +1,7 @@
 package xyz.teamgravity.coresdkandroid.preferences
 
+import xyz.teamgravity.coresdkandroid.preferences.exception.KeystoreKeyMissingException
+import xyz.teamgravity.coresdkandroid.preferences.exception.KeystoreUnavailableException
 import javax.crypto.BadPaddingException
 
 /**

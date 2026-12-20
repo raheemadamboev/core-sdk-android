@@ -1,5 +1,6 @@
-package xyz.teamgravity.coresdkandroid.preferences
+package xyz.teamgravity.coresdkandroid.preferences.legacy
 
+import xyz.teamgravity.coresdkandroid.preferences.exception.KeystoreKeyMissingException
 import java.security.GeneralSecurityException
 
 /**

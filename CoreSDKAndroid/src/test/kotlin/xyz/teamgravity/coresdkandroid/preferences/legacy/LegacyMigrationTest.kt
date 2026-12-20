@@ -1,4 +1,4 @@
-package xyz.teamgravity.coresdkandroid.preferences
+package xyz.teamgravity.coresdkandroid.preferences.legacy
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -19,6 +19,8 @@ import org.junit.jupiter.api.extension.RegisterExtension
 import org.junit.jupiter.api.io.TempDir
 import xyz.teamgravity.coresdkandroid.coroutine.dispatcher.MainDispatcherExtension
 import xyz.teamgravity.coresdkandroid.coroutine.dispatcher.UnconfinedTestDispatcherProvider
+import xyz.teamgravity.coresdkandroid.preferences.PreferencesTestStores
+import xyz.teamgravity.coresdkandroid.preferences.exception.KeystoreUnavailableException
 import java.io.File
 import java.io.IOException
 

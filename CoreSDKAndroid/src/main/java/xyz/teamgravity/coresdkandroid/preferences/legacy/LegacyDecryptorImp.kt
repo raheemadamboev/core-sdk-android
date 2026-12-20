@@ -1,6 +1,7 @@
-package xyz.teamgravity.coresdkandroid.preferences
+package xyz.teamgravity.coresdkandroid.preferences.legacy
 
 import android.security.keystore.KeyProperties
+import xyz.teamgravity.coresdkandroid.preferences.exception.KeystoreKeyMissingException
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.spec.IvParameterSpec
