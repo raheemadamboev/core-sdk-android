@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 plugins {
     alias(libs.plugins.library)
     alias(libs.plugins.serialization)
+    alias(libs.plugins.junit)
     id("maven-publish")
 }
 
@@ -54,6 +55,7 @@ dependencies {
 
     // preferences
     implementation(libs.preferences)
+    implementation(libs.preferences.tink)
 
     // update
     implementation(libs.update)
@@ -76,8 +78,13 @@ dependencies {
     // timber
     implementation(libs.timber)
 
-    // junit
-    compileOnly(libs.junit)
+    // test
+    testImplementation(platform(libs.junit))
+    compileOnly(libs.junit.api)
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.launcher)
+    testImplementation(libs.assertk)
+    testImplementation(libs.turbine)
 }
 
 publishing {
