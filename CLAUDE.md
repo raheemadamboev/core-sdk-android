@@ -11,6 +11,7 @@ A single-module Android library, `:CoreSDKAndroid` (namespace `xyz.teamgravity.c
 ```bash
 ./gradlew :CoreSDKAndroid:assembleRelease      # build the AAR
 ./gradlew :CoreSDKAndroid:testDebugUnitTest    # run the unit tests; add --tests '*LegacyMigrationTest' for one class
+./gradlew :CoreSDKAndroid:koverHtmlReportDebug # run the unit tests and write a coverage report to CoreSDKAndroid/build/reports/kover/htmlDebug/index.html
 ./gradlew :CoreSDKAndroid:lint                 # lint the debug variant; report in CoreSDKAndroid/build/reports/lint-results-debug.html
 ./gradlew :CoreSDKAndroid:publishToMavenLocal  # install the current version into ~/.m2, for a consumer that lists mavenLocal()
 
@@ -19,6 +20,8 @@ A single-module Android library, `:CoreSDKAndroid` (namespace `xyz.teamgravity.c
 ```
 
 Only the `preferences` package has tests. They are local JUnit 5 tests in `src/test/kotlin`, with AssertK and Turbine; the `android-junit5` plugin switches them to the JUnit Platform. They run the real DataStore and `AeadSerializer` on temporary files, with fakes for the Android Keystore, so changes to `KeystoreAead` or `LegacyDecryptorImp` have to be checked on a device. Fakes live in `src/test`, not in `src/testFixtures` as in Gravity apps: AGP would publish the fixtures as an extra `test-fixtures` AAR.
+
+Kover reports coverage but never enforces it: there is no minimum, so low coverage fails no build. The report counts only what the local tests run. Code that needs Android, such as `KeystoreAead`, `NotificationManager` and the `Context` extensions, shows as uncovered even when it was checked on a device. Only the generated `BuildConfig` is excluded.
 
 The Gradle daemon runs on Corretto 21 (`gradle/gradle-daemon-jvm.properties`, provisioned through foojay). JitPack builds with OpenJDK 21 (`jitpack.yml`).
 
@@ -31,6 +34,7 @@ The Gradle daemon runs on Corretto 21 (`gradle/gradle-daemon-jvm.properties`, pr
 - Every dependency is `implementation`, so consumers compile against `kotlin-stdlib` only. A consumer that uses a type from a dependency (`Flow`, `ActivityResultLauncher`, `TestDispatcher`, `JsonElement`) declares that dependency itself.
 - The test helpers in `coroutine/dispatcher` ship in `src/main`. That is why `kotlinx-coroutines-test` is `implementation` and the JUnit Jupiter API is `compileOnly`: consumers bring their own JUnit 5.
 - `kotlin-reflect` is there for `Any?.toJsonElement()`, which looks up serializers through `KClass.createType()`.
+- Kover 0.9.11 uses two Gradle APIs that are scheduled for removal: `Task.getAnt()` in Gradle 10, called by its report tasks and by `koverVerify`, which `check` runs, and `Configuration.setVisible` in Gradle 11, called in every build. Update Kover before moving to Gradle 10.
 
 ## Architecture
 
