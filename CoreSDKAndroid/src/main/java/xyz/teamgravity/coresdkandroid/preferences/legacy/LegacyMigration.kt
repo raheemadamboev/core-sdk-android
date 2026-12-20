@@ -1,4 +1,4 @@
-package xyz.teamgravity.coresdkandroid.preferences
+package xyz.teamgravity.coresdkandroid.preferences.legacy
 
 import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.first
 import timber.log.Timber
+import xyz.teamgravity.coresdkandroid.preferences.DataStorePreferences
+import xyz.teamgravity.coresdkandroid.preferences.KeystoreUtil
 import java.nio.ByteBuffer
 import java.security.GeneralSecurityException
 import kotlin.io.encoding.Base64

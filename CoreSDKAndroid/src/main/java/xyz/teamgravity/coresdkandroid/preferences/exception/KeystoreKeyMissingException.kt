@@ -1,4 +1,4 @@
-package xyz.teamgravity.coresdkandroid.preferences
+package xyz.teamgravity.coresdkandroid.preferences.exception
 
 import java.security.GeneralSecurityException
 

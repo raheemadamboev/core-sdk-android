@@ -28,6 +28,7 @@ import org.junit.jupiter.api.io.TempDir
 import xyz.teamgravity.coresdkandroid.coroutine.dispatcher.DispatcherProvider
 import xyz.teamgravity.coresdkandroid.coroutine.dispatcher.MainDispatcherExtension
 import xyz.teamgravity.coresdkandroid.coroutine.dispatcher.UnconfinedTestDispatcherProvider
+import xyz.teamgravity.coresdkandroid.preferences.exception.KeystoreKeyMissingException
 import java.io.File
 import java.io.IOException
 import javax.crypto.KeyGenerator

@@ -1,6 +1,8 @@
-package xyz.teamgravity.coresdkandroid.preferences
+package xyz.teamgravity.coresdkandroid.preferences.aead
 
 import com.google.crypto.tink.Aead
+import xyz.teamgravity.coresdkandroid.preferences.KeystoreUtil
+import xyz.teamgravity.coresdkandroid.preferences.exception.KeystoreUnavailableException
 
 /**
  * Keeps temporary Keystore errors of [aead] from looking like corrupt data. Such an error is retried once and then
