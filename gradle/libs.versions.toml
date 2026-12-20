@@ -9,9 +9,12 @@ coroutines = "1.11.0"
 serialization = "1.13.0"
 timber = "5.0.1"
 junit = "5.14.5"
+assertk = "0.28.1"
+turbine = "1.2.1"
 
 android = "9.5.3"
 kotlin = "2.5.0"
+junit-android = "2.0.2"
 
 sdk-min = "26"
 sdk-compile-major = "37"
@@ -23,6 +26,7 @@ sdk-target = "37"
 core = { group = "androidx.core", name = "core-ktx", version.ref = "core" }
 activity = { group = "androidx.activity", name = "activity-ktx", version.ref = "activity" }
 preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "preferences" }
+preferences-tink = { group = "androidx.datastore", name = "datastore-tink", version.ref = "preferences" }
 update = { group = "com.google.android.play", name = "app-update-ktx", version.ref = "update" }
 review = { group = "com.google.android.play", name = "review-ktx", version.ref = "review" }
 coroutines = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -32,9 +36,15 @@ coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-
 serialization = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
 reflect = { group = "org.jetbrains.kotlin", name = "kotlin-reflect", version.ref = "kotlin" }
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
-junit = { group = "org.junit.jupiter", name = "junit-jupiter-api", version.ref = "junit" }
+junit = { group = "org.junit", name = "junit-bom", version.ref = "junit" }
+junit-api = { group = "org.junit.jupiter", name = "junit-jupiter-api", version.ref = "junit" }
+junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter" }
+junit-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }
+assertk = { group = "com.willowtreeapps.assertk", name = "assertk", version.ref = "assertk" }
+turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 
 [plugins]
 
 library = { id = "com.android.library", version.ref = "android" }
 serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+junit = { id = "de.mannodermaus.android-junit5", version.ref = "junit-android" }
