@@ -20,12 +20,14 @@ interface ReviewManager {
     /**
      * Counts this launch and emits [ReviewEvent.Eligible] through [event] when every condition is met.
      *
+     * Waits are counted in 24-hour periods since the moment they started, whatever the calendar date or time zone.
+     *
      * @param installDays
-     * Days that must pass since the first launch. 3 by default.
+     * 24-hour periods that must pass since the first launch counted by this function. 3 by default.
      * @param launchTimes
      * Launches that must happen. 10 by default.
      * @param remindInterval
-     * Days that must pass after the user chose to be reminded later. 1 by default.
+     * 24-hour periods that must pass after the user chose to be reminded later. 1 by default.
      */
     fun monitor(
         installDays: Int = Default.INSTALL_DAYS,

@@ -105,9 +105,4 @@ sealed class Result<out D, out E : RootError> {
             onFailure = { Error(it) }
         )
     }
-
-    override fun toString(): String = when (val value = this) {
-        is Success -> value.toString()
-        is Error -> value.toString()
-    }
 }

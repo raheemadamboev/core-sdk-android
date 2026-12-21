@@ -11,11 +11,13 @@ timber = "5.0.1"
 junit = "5.14.5"
 assertk = "0.28.1"
 turbine = "1.2.1"
+test-core = "1.7.0"
+test-runner = "1.7.0"
 
 android = "9.5.3"
 kotlin = "2.5.0"
 junit-android = "2.0.2"
-kover = "0.9.11"
+jacoco = "0.8.16"
 
 sdk-min = "26"
 sdk-compile-major = "37"
@@ -40,13 +42,15 @@ timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "tim
 junit = { group = "org.junit", name = "junit-bom", version.ref = "junit" }
 junit-api = { group = "org.junit.jupiter", name = "junit-jupiter-api", version.ref = "junit" }
 junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter" }
-junit-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }
+junit-android-core = { group = "de.mannodermaus.junit5", name = "android-test-core", version.ref = "junit-android" }
+junit-android-runner = { group = "de.mannodermaus.junit5", name = "android-test-runner", version.ref = "junit-android" }
 assertk = { group = "com.willowtreeapps.assertk", name = "assertk", version.ref = "assertk" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
+test-core = { group = "androidx.test", name = "core-ktx", version.ref = "test-core" }
+test-runner = { group = "androidx.test", name = "runner", version.ref = "test-runner" }
 
 [plugins]
 
 library = { id = "com.android.library", version.ref = "android" }
 serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 junit = { id = "de.mannodermaus.android-junit5", version.ref = "junit-android" }
-kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
