@@ -30,15 +30,30 @@ import xyz.teamgravity.coresdkandroid.coroutine.dispatcher.DispatcherProvider
  *
  * @property dispatcher
  * Dispatchers for Play update requests.
- * @param context
- * Context used to create the Play update client.
+ * @property manager
+ * Play client that checks for updates and runs the update flow.
  */
-class UpdateManagerImp(
+class UpdateManagerImp internal constructor(
     private val dispatcher: DispatcherProvider,
-    context: Context
+    private val manager: AppUpdateManager
 ) : UpdateManager {
 
-    private val manager: AppUpdateManager = AppUpdateManagerFactory.create(context)
+    /**
+     * Creates the Play update client from [context].
+     *
+     * @param dispatcher
+     * Dispatchers for Play update requests.
+     * @param context
+     * Context used to create the Play update client.
+     */
+    constructor(
+        dispatcher: DispatcherProvider,
+        context: Context
+    ) : this(
+        dispatcher = dispatcher,
+        manager = AppUpdateManagerFactory.create(context)
+    )
+
     private val scope: CoroutineScope = CoroutineScope(dispatcher.io + SupervisorJob())
 
     private val _event = Channel<UpdateManager.UpdateEvent>()

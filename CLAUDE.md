@@ -9,19 +9,33 @@ A single-module Android library, `:CoreSDKAndroid` (namespace `xyz.teamgravity.c
 ## Commands
 
 ```bash
-./gradlew :CoreSDKAndroid:assembleRelease      # build the AAR
-./gradlew :CoreSDKAndroid:testDebugUnitTest    # run the unit tests; add --tests '*LegacyMigrationTest' for one class
-./gradlew :CoreSDKAndroid:koverHtmlReportDebug # run the unit tests and write a coverage report to CoreSDKAndroid/build/reports/kover/htmlDebug/index.html
-./gradlew :CoreSDKAndroid:lint                 # lint the debug variant; report in CoreSDKAndroid/build/reports/lint-results-debug.html
-./gradlew :CoreSDKAndroid:publishToMavenLocal  # install the current version into ~/.m2, for a consumer that lists mavenLocal()
+./gradlew :CoreSDKAndroid:assembleRelease                   # build the AAR
+./gradlew :CoreSDKAndroid:testDebugUnitTest                 # run the unit tests; add --tests '*LegacyMigrationTest' for one class
+./gradlew :CoreSDKAndroid:createDebugUnitTestCoverageReport # run the unit tests and write their coverage to CoreSDKAndroid/build/reports/coverage/test/debug/index.html
+./gradlew :CoreSDKAndroid:lint                              # lint the debug variant; report in CoreSDKAndroid/build/reports/lint-results-debug.html
+./gradlew :CoreSDKAndroid:publishToMavenLocal               # install the current version into ~/.m2, for a consumer that lists mavenLocal()
+
+# Run the device tests on the Pixel 9a. ANDROID_SERIAL picks it when more than one device is attached.
+ANDROID_SERIAL=<serial> ./gradlew :CoreSDKAndroid:connectedDebugAndroidTest
+
+# Run the unit tests and the device tests, and write one coverage report of both to
+# CoreSDKAndroid/build/reports/jacoco/createDebugCombinedCoverageReport/html/index.html
+ANDROID_SERIAL=<serial> ./gradlew :CoreSDKAndroid:createDebugCombinedCoverageReport
+
+# The same tests, failing when they cover less than 85% of the lines. Run it before each release.
+ANDROID_SERIAL=<serial> ./gradlew :CoreSDKAndroid:verifyDebugCombinedCoverage
 
 # What JitPack runs for a tag. Use it to reproduce a failed JitPack build.
 ./gradlew clean -Pgroup=com.github.raheemadamboev -Pversion=<tag> -xtest -xlint assemble publishToMavenLocal
 ```
 
-Only the `preferences` package has tests. They are local JUnit 5 tests in `src/test/kotlin`, with AssertK and Turbine; the `android-junit5` plugin switches them to the JUnit Platform. They run the real DataStore and `AeadSerializer` on temporary files, with fakes for the Android Keystore, so changes to `KeystoreAead` or `LegacyDecryptorImp` have to be checked on a device. Fakes live in `src/test`, not in `src/testFixtures` as in Gravity apps: AGP would publish the fixtures as an extra `test-fixtures` AAR.
+Every test is JUnit 5 with AssertK and Turbine, and runs where the code under test can run. Code that does not need Android is tested on the JVM in `src/test/kotlin`; the `android-junit5` plugin switches these tests to the JUnit Platform. Code that needs Android is tested on a device in `src/androidTest/kotlin`, through the same plugin's instrumentation runner (`runnerBuilder` in `defaultConfig`), which needs Android 8.0 or newer. The preferences tests on the JVM run the real DataStore and `AeadSerializer` on temporary files, with fakes for the Android Keystore. The real Keystore is covered by the device tests in `src/androidTest/kotlin/xyz/teamgravity/coresdkandroid/preferences`: `KeystoreAeadTest`, `LegacyDecryptorImpTest`, and `PreferencesImpTest`, which goes through the public constructor and its two files.
 
-Kover reports coverage but never enforces it: there is no minimum, so low coverage fails no build. The report counts only what the local tests run. Code that needs Android, such as `KeystoreAead`, `NotificationManager` and the `Context` extensions, shows as uncovered even when it was checked on a device. Only the generated `BuildConfig` is excluded.
+The device tests run inside their own test APK, which AGP installs, runs and uninstalls, so `src/androidTest` has its own `AndroidManifest.xml` and resources. AGP installs that APK with `-g`, so every permission its manifest declares starts granted. Tests grant runtime permissions with `UiAutomation`, because `GrantPermissionRule` is a JUnit 4 rule. A normal revoke kills the test process, so the tests without `POST_NOTIFICATIONS` take it away with `PermissionManager.revokePostNotificationPermissionWithoutKillForTest`, Android's hidden test API, through reflection and the shell's permission identity. It works only under instrumentation and on Android 13 or newer, and a new Android release may change it. Activities that the code under test starts are caught by a blocking `Instrumentation.ActivityMonitor`, so nothing opens on the screen. A test that needs an activity of its own launches `TestActivity` with `ActivityScenario` in `@BeforeEach`, never in a property: JUnit 5 creates the test instance before the runner reports the test as started, and the runner finishes every open activity at that moment. Tests delete the notifications, channels and Keystore aliases they create.
+
+Fakes and shared test helpers live in `src/testFixtures/kotlin`, in the package of the class they serve, so the JVM tests and the device tests use the same ones. The fixtures see the library's own classes, `internal` ones included, but not its dependencies: whatever a fake compiles against is added with `testFixturesImplementation`. AGP would publish the fixtures as an extra `-test-fixtures` AAR with two variants in the `.module`, so the `afterEvaluate` block in `CoreSDKAndroid/build.gradle.kts` skips both variants of the `release` component. It looks them up by name: if AGP renames them, the build stops instead of publishing the fakes.
+
+Coverage comes from AGP's JaCoCo, with `enableUnitTestCoverage` and `enableAndroidTestCoverage` on the debug build type. `createDebugCombinedCoverageReport` merges the `.exec` of the unit tests with every `.ec` that the device tests write, over the debug classes from the variant API; only the generated `BuildConfig` is excluded. `verifyDebugCombinedCoverage` fails below 85% of lines. Neither is part of `check`, because the device half needs a phone, so `check`, `testDebugUnitTest` and JitPack never need one. The number comes from the Pixel 9a on Android 17: another Android version runs other branches of the version checks. 31 lines stay missed whatever the tests do. 26 are bodies of Kotlin `inline` functions, which JaCoCo marks as missed because each caller gets its own copy: `map`, `onResult`, `onFailure` and `onSuccess` in `Result`, the six `get…Compat` extensions of `Bundle` and `Intent`, and `ifNullOrBlank` (`fold` counts as covered, because `toBasic()` in the same file inlines it). The other 5 are the closing lines of the interface functions with default arguments in `Preferences` and `ReviewManager`, which only the `DefaultImpls` classes contain; Kotlin generates those for callers compiled before interfaces had default methods, and current Kotlin code never calls them. On the Pixel 9a another 5 lines stay missed, the branches for Android versions older than its own. JaCoCo also counts every line of a multi-line expression, so it reports more lines than Kover did, 715 against 607 for the same code, and the percentages of the two do not compare.
 
 The Gradle daemon runs on Corretto 21 (`gradle/gradle-daemon-jvm.properties`, provisioned through foojay). JitPack builds with OpenJDK 21 (`jitpack.yml`).
 
@@ -34,7 +48,7 @@ The Gradle daemon runs on Corretto 21 (`gradle/gradle-daemon-jvm.properties`, pr
 - Every dependency is `implementation`, so consumers compile against `kotlin-stdlib` only. A consumer that uses a type from a dependency (`Flow`, `ActivityResultLauncher`, `TestDispatcher`, `JsonElement`) declares that dependency itself.
 - The test helpers in `coroutine/dispatcher` ship in `src/main`. That is why `kotlinx-coroutines-test` is `implementation` and the JUnit Jupiter API is `compileOnly`: consumers bring their own JUnit 5.
 - `kotlin-reflect` is there for `Any?.toJsonElement()`, which looks up serializers through `KClass.createType()`.
-- Kover 0.9.11 uses two Gradle APIs that are scheduled for removal: `Task.getAnt()` in Gradle 10, called by its report tasks and by `koverVerify`, which `check` runs, and `Configuration.setVisible` in Gradle 11, called in every build. Update Kover before moving to Gradle 10.
+- The catalog version `jacoco` sets both AGP's JaCoCo (`testCoverage.jacocoVersion`) and the `toolVersion` of Gradle's `jacoco` plugin, whose task types the two combined coverage tasks use, so the agent and the report run the same version. The JaCoCo task of `android-junit5` is switched off in `junitPlatform {}`: it is deprecated on AGP 9 and printed a warning on every build.
 
 ## Architecture
 
@@ -45,7 +59,7 @@ Each package under `xyz.teamgravity.coresdkandroid` is one feature area. The API
 
 How the managers fit together:
 
-- `PreferencesImp(dispatcher, context)` ← `ReviewManagerImp(preferences, dispatcher, context)`, which keeps its state under the internal `ReviewPreferences` keys. `UpdateManagerImp(dispatcher, context)` stands alone. Every `Imp` takes a `DispatcherProvider` and switches threads only through it.
+- `PreferencesImp(dispatcher, context)` ← `ReviewManagerImp(preferences, dispatcher, clock, context)`, which keeps its state under the internal `ReviewPreferences` keys. It takes the current moment from `clock`, a `kotlin.time.Clock` that apps provide as `Clock.System`, stores moments as epoch milliseconds and counts the install wait and the reminder interval in 24-hour periods, never in calendar dates. Its `internal` main constructor takes Play's `ReviewManager` instead of the `Context`, for the tests. `UpdateManagerImp(dispatcher, context)` stands alone; its `internal` main constructor takes Play's `AppUpdateManager` the same way, so the device tests can pass Google's `FakeAppUpdateManager`. Every `Imp` takes a `DispatcherProvider` and switches threads only through it.
 - `PreferencesImp` keeps two DataStore files, held by `PreferencesStores`. Plain keys go to the first. Encrypted keys go to the second, which `AeadSerializer` from `datastore-tink` encrypts as a whole, so apps without encrypted keys never touch the Keystore. Its `internal` main constructor takes the `PreferencesStores` for the tests; apps use the one with a `Context`.
 - `RetryAead` keeps a short Keystore failure from looking like corrupt data, because DataStore replaces a corrupt file with an empty one. Errors that may be temporary become `KeystoreUnavailableException`, an `IOException`, and the file stays.
 - `LegacyMigration` and `LegacyDecryptorImp` move the values that releases before 1.0.49 encrypted. They can go once hardly any Notepad user is left on 1.2.6 or older; Notepad is the only known app with an encrypted key, the PIN of `pin-lock-compose`.
