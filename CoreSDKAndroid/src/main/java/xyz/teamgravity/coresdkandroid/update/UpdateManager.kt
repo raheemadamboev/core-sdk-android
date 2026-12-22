@@ -21,11 +21,15 @@ interface UpdateManager {
 
     /**
      * Checks for an update and reports what it finds through [event].
+     *
+     * An optional update and a finished download are reported once. They count as reported only when the app received
+     * the event; when nothing collected [event] at that moment, the next check reports them again. A check that finds
+     * an optional update still downloading reports nothing and follows the download to its end, even after [stop].
      */
     fun monitor()
 
     /**
-     * Stops listening to download progress.
+     * Stops following the download. Its end is not reported until the next [monitor] or [downloadAppUpdate] call.
      */
     fun stop()
 
@@ -37,7 +41,10 @@ interface UpdateManager {
     suspend fun checkAppUpdate(): Type
 
     /**
-     * Starts downloading the available update.
+     * Starts downloading the available update, or resumes the one in progress.
+     *
+     * Nothing starts when [launcher] is no longer registered by the time Google Play answers. The next [monitor] call
+     * then reports the update again.
      *
      * @param launcher
      * Launcher that starts the Play update flow.
@@ -108,12 +115,13 @@ interface UpdateManager {
 
         /**
          * Asks the app to start the download with [UpdateManager.downloadAppUpdate] right away, without asking the user
-         * again: an update the user already accepted was interrupted and has to resume.
+         * again: a forced update the user already accepted was interrupted and has to resume. An optional update never
+         * asks for this, because it keeps downloading in the background.
          */
         data object StartDownload : UpdateEvent
 
         /**
-         * The update is downloaded and ready for [UpdateManager.installAppUpdate].
+         * Google Play confirmed that the update is downloaded and ready for [UpdateManager.installAppUpdate].
          */
         data object Downloaded : UpdateEvent
     }
