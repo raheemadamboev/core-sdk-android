@@ -126,7 +126,7 @@ object BuildUtil {
      */
     @ChecksSdkIntAtLeast(Build.VERSION_CODES_FULL.CINNAMON_BUN_1)
     fun atLeast37Minor1(): Boolean {
-        return atLeast36() && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.CINNAMON_BUN_1
+        return atLeast37() && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.CINNAMON_BUN_1
     }
 
     /**
@@ -136,6 +136,6 @@ object BuildUtil {
      */
     @ChecksSdkIntAtLeast(Build.VERSION_CODES_FULL.CINNAMON_BUN_2)
     fun atLeast37Minor2(): Boolean {
-        return atLeast36() && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.CINNAMON_BUN_2
+        return atLeast37() && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.CINNAMON_BUN_2
     }
 }
