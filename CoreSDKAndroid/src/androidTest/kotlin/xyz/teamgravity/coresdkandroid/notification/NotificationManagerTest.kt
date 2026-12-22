@@ -33,7 +33,6 @@ class NotificationManagerTest {
 
     private companion object {
         const val CHANNEL = "xyz.teamgravity.coresdkandroid.notification.NotificationManagerTest"
-        const val FORCED_CHANNEL = "xyz.teamgravity.coresdkandroid.notification.NotificationManagerTest.Forced"
 
         // Creating a deleted channel again brings back its old settings, so each test that checks them has its own id.
         const val SETTINGS_CHANNEL = "xyz.teamgravity.coresdkandroid.notification.NotificationManagerTest.Settings"
@@ -87,18 +86,14 @@ class NotificationManagerTest {
         }
     }
 
-    private fun createChannel(
-        id: String,
-        force: Boolean
-    ) {
+    private fun createChannel(id: String) {
         notifications.createChannel(
             id = id,
             name = R.string.channel_test_name,
             description = R.string.channel_test_description,
             importance = SystemNotificationManager.IMPORTANCE_HIGH,
             vibrate = false,
-            showBadge = false,
-            force = force
+            showBadge = false
         )
     }
 
@@ -122,10 +117,7 @@ class NotificationManagerTest {
     }
 
     private fun showTwoNotifications() {
-        createChannel(
-            id = CHANNEL,
-            force = false
-        )
+        createChannel(CHANNEL)
         notifications.show(
             id = ID,
             notification = createNotification()
@@ -138,23 +130,20 @@ class NotificationManagerTest {
     }
 
     @Test
-    fun canPostNotification_isTrueWithPermission() {
-        assertThat(notifications.canPostNotification()).isTrue()
+    fun areNotificationsEnabled_isTrueWithPermission() {
+        assertThat(notifications.areNotificationsEnabled()).isTrue()
     }
 
     @Test
-    fun canPostNotification_isFalseWithoutPermission() {
+    fun areNotificationsEnabled_isFalseWithoutPermission() {
         revokePermission()
 
-        assertThat(notifications.canPostNotification()).isFalse()
+        assertThat(notifications.areNotificationsEnabled()).isFalse()
     }
 
     @Test
     fun createChannel_createsChannelWithItsSettings() {
-        createChannel(
-            id = SETTINGS_CHANNEL,
-            force = false
-        )
+        createChannel(SETTINGS_CHANNEL)
 
         val channel = manager.getNotificationChannel(SETTINGS_CHANNEL)
         assertThat(channel?.name).isEqualTo(context.getString(R.string.channel_test_name))
@@ -179,35 +168,17 @@ class NotificationManagerTest {
     }
 
     @Test
-    fun createChannel_skipsChannelWithoutPermission() {
+    fun createChannel_createsChannelWithoutPermission() {
         revokePermission()
 
-        createChannel(
-            id = CHANNEL,
-            force = false
-        )
+        createChannel(CHANNEL)
 
-        assertThat(manager.getNotificationChannel(CHANNEL)).isNull()
-    }
-
-    @Test
-    fun createChannel_createsChannelWithoutPermissionWhenForced() {
-        revokePermission()
-
-        createChannel(
-            id = FORCED_CHANNEL,
-            force = true
-        )
-
-        assertThat(manager.getNotificationChannel(FORCED_CHANNEL)).isNotNull()
+        assertThat(manager.getNotificationChannel(CHANNEL)).isNotNull()
     }
 
     @Test
     fun show_postsNotification() {
-        createChannel(
-            id = CHANNEL,
-            force = false
-        )
+        createChannel(CHANNEL)
 
         notifications.show(
             id = ID,
@@ -219,10 +190,7 @@ class NotificationManagerTest {
 
     @Test
     fun show_skipsNotificationWithoutPermission() {
-        createChannel(
-            id = CHANNEL,
-            force = false
-        )
+        createChannel(CHANNEL)
         revokePermission()
 
         notifications.show(
@@ -264,7 +232,7 @@ class NotificationManagerTest {
             largeIcon = R.drawable.ic_test,
             title = TITLE,
             message = MESSAGE,
-            visibility = NotificationCompat.VISIBILITY_PRIVATE,
+            visibility = NotificationCompat.VISIBILITY_PUBLIC,
             autoCancel = false,
             priority = NotificationCompat.PRIORITY_HIGH,
             action = action
@@ -278,7 +246,7 @@ class NotificationManagerTest {
         assertThat(notification.extras.getCharSequence(Notification.EXTRA_TITLE_BIG)?.toString()).isEqualTo(TITLE)
         assertThat(notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()).isEqualTo(MESSAGE)
         assertThat(notification.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()).isEqualTo(MESSAGE)
-        assertThat(notification.visibility).isEqualTo(NotificationCompat.VISIBILITY_PRIVATE)
+        assertThat(notification.visibility).isEqualTo(NotificationCompat.VISIBILITY_PUBLIC)
         assertThat(notification.flags and Notification.FLAG_AUTO_CANCEL).isEqualTo(0)
         @Suppress("DEPRECATION")
         assertThat(notification.priority).isEqualTo(NotificationCompat.PRIORITY_HIGH)
@@ -292,7 +260,7 @@ class NotificationManagerTest {
         assertThat(notification.contentIntent).isNull()
         assertThat(notification.extras.getCharSequence(Notification.EXTRA_TITLE)).isNull()
         assertThat(notification.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()).isEqualTo(MESSAGE)
-        assertThat(notification.visibility).isEqualTo(NotificationCompat.VISIBILITY_PUBLIC)
+        assertThat(notification.visibility).isEqualTo(NotificationCompat.VISIBILITY_PRIVATE)
         assertThat(notification.flags and Notification.FLAG_AUTO_CANCEL).isEqualTo(Notification.FLAG_AUTO_CANCEL)
         @Suppress("DEPRECATION")
         assertThat(notification.priority).isEqualTo(NotificationCompat.PRIORITY_DEFAULT)
