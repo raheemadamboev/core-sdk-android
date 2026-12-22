@@ -10,7 +10,6 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.Action
-import xyz.teamgravity.coresdkandroid.android.BuildUtil
 
 class NotificationManager(
     private val application: Application,
@@ -21,22 +20,41 @@ class NotificationManager(
     // API
     ///////////////////////////////////////////////////////////////////////////
 
-    fun canPostNotification(): Boolean {
-        if (BuildUtil.atLeast33()) return manager.areNotificationsEnabled()
-        return true
+    /**
+     * Checks if the user lets the app post notifications.
+     *
+     * @return True if notifications are turned on for the app, false if the user turned them off or, on Android 13 and
+     * newer, has not granted the notification permission.
+     */
+    fun areNotificationsEnabled(): Boolean {
+        return manager.areNotificationsEnabled()
     }
 
+    /**
+     * Creates the channel with [id], whether or not the app can post notifications. A channel that already exists gets
+     * the new name and description, and keeps its vibration and badge.
+     *
+     * @param id
+     * Id of the channel, unique in the app.
+     * @param name
+     * String resource id of the name that the system settings show.
+     * @param description
+     * String resource id of the description that the system settings show.
+     * @param importance
+     * How much the notifications of the channel interrupt the user, such as [NotificationManager.IMPORTANCE_HIGH].
+     * @param vibrate
+     * True if the notifications of the channel vibrate, false otherwise.
+     * @param showBadge
+     * True if the notifications of the channel show a badge on the app icon, false otherwise.
+     */
     fun createChannel(
         id: String,
         @StringRes name: Int,
         @StringRes description: Int,
         importance: Int = NotificationManager.IMPORTANCE_DEFAULT,
         vibrate: Boolean = true,
-        showBadge: Boolean = true,
-        force: Boolean = false
+        showBadge: Boolean = true
     ) {
-        if (!force && !canPostNotification()) return
-
         val channel = NotificationChannel(
             id,
             application.getString(name),
@@ -48,6 +66,32 @@ class NotificationManager(
         manager.createNotificationChannel(channel)
     }
 
+    /**
+     * Creates a notification that shows the whole [message] when the user expands it. Nothing is posted until [show].
+     *
+     * @param channelId
+     * Id of the channel that the notification belongs to.
+     * @param contentIntent
+     * Intent that a tap on the notification sends, or null when a tap opens nothing.
+     * @param smallIcon
+     * Drawable resource id of the status bar icon.
+     * @param largeIcon
+     * Drawable resource id of the image next to the text.
+     * @param title
+     * Title above the text, or null for a notification without a title.
+     * @param message
+     * Text of the notification.
+     * @param visibility
+     * How much of the notification the lock screen may show. [NotificationCompat.VISIBILITY_PRIVATE] by default, which
+     * lets the lock screen hide the text.
+     * @param autoCancel
+     * True if a tap removes the notification, false otherwise.
+     * @param priority
+     * One of the priorities of [NotificationCompat]. Android 8 and newer use the importance of the channel instead.
+     * @param action
+     * Button of the notification, or null for a notification without a button.
+     * @return Notification that belongs to the channel with [channelId].
+     */
     fun createNotification(
         channelId: String,
         contentIntent: PendingIntent? = null,
@@ -55,7 +99,7 @@ class NotificationManager(
         @DrawableRes largeIcon: Int,
         title: String? = null,
         message: String,
-        visibility: Int = NotificationCompat.VISIBILITY_PUBLIC,
+        visibility: Int = NotificationCompat.VISIBILITY_PRIVATE,
         autoCancel: Boolean = true,
         priority: Int = NotificationCompat.PRIORITY_DEFAULT,
         action: Action? = null
@@ -82,7 +126,7 @@ class NotificationManager(
         id: Int,
         notification: Notification
     ) {
-        if (canPostNotification()) {
+        if (areNotificationsEnabled()) {
             manager.notify(id, notification)
         }
     }
