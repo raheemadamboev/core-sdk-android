@@ -41,7 +41,7 @@ What `monitor()` does after this change:
 
 - Announcing a downloaded update on every resume, as Google's sample does. Once per process has been the behavior since 1.0.6.
 - Remembering the kind of an update across restarts of the app.
-- Fixing how apps show the events. QuizSearch and EnglishGrammarTests lose the dialog when it arrives in the background; `.handoff/update-downloaded-dialog-lost-in-background.md` in both apps' repos covers that.
+- Fixing how apps show the events. QuizSearch and EnglishGrammarTests lose the dialog when it arrives in the background; `.handoff/001-update-downloaded-dialog-lost-in-background.md` in both apps' repos covers that.
 
 ## Decisions
 

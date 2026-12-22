@@ -39,4 +39,4 @@ None.
 - **Apps:** QuizSearch, EnglishGrammarTests, ToDo, Notepad and KichkinaShahzoda need no code change for this. They get fewer `StartDownload` events, and `Downloaded` arrives one Play request later.
 - **Sibling libraries:** no rebuild because of this change.
 - **Docs:** the shared `gravity-android-project` skill describes the update events in `core-sdk.md`.
-- **Handoff notes:** covers `update-monitor-restarts-flexible-update.md`, `update-launch-crashes-after-activity-is-gone.md` and `update-listener-trusts-any-install-broadcast.md`. `update-downloaded-dialog-lost-in-background.md` is a separate bug in two apps, and its notes are in their repos.
+- **Handoff notes:** covers `update-monitor-restarts-flexible-update.md`, `update-launch-crashes-after-activity-is-gone.md` and `update-listener-trusts-any-install-broadcast.md`. `001-update-downloaded-dialog-lost-in-background.md` is a separate bug in two apps, and its notes are in their repos.
