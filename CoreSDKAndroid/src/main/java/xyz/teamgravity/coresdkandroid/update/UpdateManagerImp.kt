@@ -29,7 +29,7 @@ import xyz.teamgravity.coresdkandroid.coroutine.dispatcher.DispatcherProvider
  * call.
  *
  * @property dispatcher
- * Dispatchers for Play update requests.
+ * Dispatchers for Play update requests and starting the update flow.
  * @property manager
  * Play client that checks for updates and runs the update flow.
  */
@@ -42,7 +42,7 @@ class UpdateManagerImp internal constructor(
      * Creates the Play update client from [context].
      *
      * @param dispatcher
-     * Dispatchers for Play update requests.
+     * Dispatchers for Play update requests and starting the update flow.
      * @param context
      * Context used to create the Play update client.
      */
@@ -138,11 +138,13 @@ class UpdateManagerImp internal constructor(
 
             manager.registerListener(listener)
 
-            manager.startUpdateFlowForResult(
-                info,
-                launcher,
-                AppUpdateOptions.defaultOptions(type.value)
-            )
+            withContext(dispatcher.main) {
+                manager.startUpdateFlowForResult(
+                    info,
+                    launcher,
+                    AppUpdateOptions.defaultOptions(type.value)
+                )
+            }
         }
     }
 
