@@ -1,5 +1,6 @@
 package xyz.teamgravity.coresdkandroid.review
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import androidx.test.core.app.ActivityScenario
@@ -9,6 +10,9 @@ import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
+import assertk.assertions.isTrue
+import com.google.android.gms.tasks.Task
+import com.google.android.play.core.review.ReviewInfo
 import com.google.android.play.core.review.testing.FakeReviewManager
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
@@ -16,8 +20,11 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 import xyz.teamgravity.coresdkandroid.LaunchCatcher
+import xyz.teamgravity.coresdkandroid.MainThreadProbe
 import xyz.teamgravity.coresdkandroid.android.TestActivity
+import xyz.teamgravity.coresdkandroid.coroutine.dispatcher.DispatcherProvider
 import xyz.teamgravity.coresdkandroid.coroutine.dispatcher.MainDispatcherExtension
+import xyz.teamgravity.coresdkandroid.coroutine.dispatcher.RealDispatcherProvider
 import xyz.teamgravity.coresdkandroid.coroutine.dispatcher.UnconfinedTestDispatcherProvider
 import kotlin.time.Duration.Companion.days
 import com.google.android.play.core.review.ReviewManager as PlayReviewManager
@@ -51,10 +58,13 @@ class ReviewManagerImpTest {
         scenario.close()
     }
 
-    private fun createManager(manager: PlayReviewManager): ReviewManagerImp {
+    private fun createManager(
+        manager: PlayReviewManager,
+        dispatcher: DispatcherProvider = UnconfinedTestDispatcherProvider(main.dispatcher.scheduler)
+    ): ReviewManagerImp {
         return ReviewManagerImp(
             preferences = preferences,
-            dispatcher = UnconfinedTestDispatcherProvider(main.dispatcher.scheduler),
+            dispatcher = dispatcher,
             clock = clock,
             manager = manager
         )
@@ -116,6 +126,37 @@ class ReviewManagerImpTest {
     }
 
     @Test
+    fun review_launchesFlowOnMainThread() {
+        val probe = MainThreadProbe()
+        val manager = createManager(
+            manager = ProbedReviewManager(
+                manager = FakeReviewManager(context),
+                probe = probe
+            ),
+            dispatcher = RealDispatcherProvider()
+        )
+
+        scenario.onActivity { activity -> manager.review(activity) }
+
+        assertThat(probe.awaitMain()).isTrue()
+    }
+
+    @Test
+    fun review_opensPlayStorePageOnMainThread() {
+        val probe = MainThreadProbe()
+        val manager = createManager(
+            manager = FakePlayReviewManager(),
+            dispatcher = RealDispatcherProvider()
+        )
+
+        LaunchCatcher(onLaunch = { probe.record() }).catch {
+            scenario.onActivity { activity -> manager.review(activity) }
+
+            assertThat(probe.awaitMain()).isTrue()
+        }
+    }
+
+    @Test
     fun monitor_isNeverEligibleAfterSuccessfulReview() = runTest {
         val manager = createManager(FakeReviewManager(context))
         storeLastLaunchBeforeEligible()
@@ -140,6 +181,24 @@ class ReviewManagerImpTest {
             monitor(manager)
 
             expectNoEvents()
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Misc
+    ///////////////////////////////////////////////////////////////////////////
+
+    private class ProbedReviewManager(
+        private val manager: PlayReviewManager,
+        private val probe: MainThreadProbe
+    ) : PlayReviewManager by manager {
+
+        override fun launchReviewFlow(
+            activity: Activity,
+            reviewInfo: ReviewInfo
+        ): Task<Void> {
+            probe.record()
+            return manager.launchReviewFlow(activity, reviewInfo)
         }
     }
 }

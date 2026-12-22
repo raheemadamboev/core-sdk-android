@@ -11,6 +11,8 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
+import com.google.android.play.core.appupdate.AppUpdateInfo
+import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.appupdate.testing.FakeAppUpdateManager
 import com.google.android.play.core.install.model.AppUpdateType
@@ -18,7 +20,9 @@ import com.google.android.play.core.install.model.InstallErrorCode
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
+import xyz.teamgravity.coresdkandroid.MainThreadProbe
 import xyz.teamgravity.coresdkandroid.coroutine.dispatcher.MainDispatcherExtension
+import xyz.teamgravity.coresdkandroid.coroutine.dispatcher.RealDispatcherProvider
 import xyz.teamgravity.coresdkandroid.coroutine.dispatcher.UnconfinedTestDispatcherProvider
 
 class UpdateManagerImpTest {
@@ -221,6 +225,23 @@ class UpdateManagerImpTest {
     }
 
     @Test
+    fun downloadAppUpdate_startsFlowOnMainThread() {
+        val probe = MainThreadProbe()
+        val manager = UpdateManagerImp(
+            dispatcher = RealDispatcherProvider(),
+            manager = ProbedAppUpdateManager(
+                manager = fake,
+                probe = probe
+            )
+        )
+        setOptionalUpdate()
+
+        manager.downloadAppUpdate(launcher)
+
+        assertThat(probe.awaitMain()).isTrue()
+    }
+
+    @Test
     fun downloadAppUpdate_startsNothingWithoutUpdate() {
         fake.setUpdateNotAvailable()
 
@@ -281,6 +302,21 @@ class UpdateManagerImpTest {
     ///////////////////////////////////////////////////////////////////////////
     // Misc
     ///////////////////////////////////////////////////////////////////////////
+
+    private class ProbedAppUpdateManager(
+        private val manager: AppUpdateManager,
+        private val probe: MainThreadProbe
+    ) : AppUpdateManager by manager {
+
+        override fun startUpdateFlowForResult(
+            info: AppUpdateInfo,
+            launcher: ActivityResultLauncher<IntentSenderRequest>,
+            options: AppUpdateOptions
+        ): Boolean {
+            probe.record()
+            return manager.startUpdateFlowForResult(info, launcher, options)
+        }
+    }
 
     private class NoOpLauncher : ActivityResultLauncher<IntentSenderRequest>() {
 

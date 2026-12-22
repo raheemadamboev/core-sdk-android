@@ -33,7 +33,7 @@ private typealias PlayReviewManager = com.google.android.play.core.review.Review
  * @property preferences
  * Storage for the review state.
  * @property dispatcher
- * Dispatchers for storage and Play review requests.
+ * Dispatchers for storage, Play review requests and opening activities.
  * @property clock
  * Source of the current moment.
  * @property manager
@@ -52,7 +52,7 @@ class ReviewManagerImp internal constructor(
      * @param preferences
      * Storage for the review state.
      * @param dispatcher
-     * Dispatchers for storage and Play review requests.
+     * Dispatchers for storage, Play review requests and opening activities.
      * @param clock
      * Source of the current moment.
      * @param context
@@ -134,14 +134,16 @@ class ReviewManagerImp internal constructor(
         scope.launch {
             preferences.upsertBoolean(ReviewPreferences.ShouldCheck, false)
             try {
-                withContext(dispatcher.io) {
-                    val request = manager.requestReviewFlow().await()
+                val request = manager.requestReviewFlow().await()
+                withContext(dispatcher.main) {
                     manager.launchReviewFlow(activity, request).await()
                 }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 Timber.e(e)
-                ConnectUtil.viewAppPlayStorePage(activity)
+                withContext(dispatcher.main) {
+                    ConnectUtil.viewAppPlayStorePage(activity)
+                }
             }
         }
     }
