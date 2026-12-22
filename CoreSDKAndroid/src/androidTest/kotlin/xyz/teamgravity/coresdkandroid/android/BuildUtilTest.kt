@@ -29,9 +29,10 @@ class BuildUtilTest {
     }
 
     @Test
-    fun atLeast37MinorChecks_followSdkIntFull() {
+    fun atLeastMinorChecks_followSdkIntFull() {
         val full = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) Build.VERSION.SDK_INT_FULL else 0
 
+        assertThat(BuildUtil.atLeast36Minor1()).isEqualTo(full >= Build.VERSION_CODES_FULL.BAKLAVA_1)
         assertThat(BuildUtil.atLeast37Minor1()).isEqualTo(full >= Build.VERSION_CODES_FULL.CINNAMON_BUN_1)
         assertThat(BuildUtil.atLeast37Minor2()).isEqualTo(full >= Build.VERSION_CODES_FULL.CINNAMON_BUN_2)
     }

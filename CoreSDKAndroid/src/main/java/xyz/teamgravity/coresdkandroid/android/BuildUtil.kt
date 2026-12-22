@@ -110,6 +110,16 @@ object BuildUtil {
     }
 
     /**
+     * Checks if device is running at least on the first minor release of Baklava (Android 16 QPR2).
+     *
+     * @return true if device is running on API 36.1 (Android 16 QPR2) or above, false otherwise.
+     */
+    @ChecksSdkIntAtLeast(Build.VERSION_CODES_FULL.BAKLAVA_1)
+    fun atLeast36Minor1(): Boolean {
+        return atLeast36() && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1
+    }
+
+    /**
      * Checks if device is running at least on Cinnamon Bun (Android 17).
      *
      * @return true if device is running on API 37 (Android 17) or above, false otherwise.
