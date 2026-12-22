@@ -20,11 +20,6 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
--keep class androidx.datastore.*.** {*;}
--keepclassmembers class * extends com.google.protobuf.GeneratedMessageLite {
-    <fields>;
-}
-
 # MainDispatcherExtension implements JUnit interfaces that only tests have on their classpath.
 # Without this rule R8 fails in apps that keep every class of this library.
 -dontwarn org.junit.jupiter.api.extension.**
