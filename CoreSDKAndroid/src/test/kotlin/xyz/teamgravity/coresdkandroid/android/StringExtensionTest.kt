@@ -86,8 +86,27 @@ class StringExtensionTest {
     }
 
     @Test
+    fun removeExtension_removesDotAndSpacesAfterIt() {
+        assertThat("notes. txt".removeExtension()).isEqualTo("notes")
+        assertThat("notes.  txt".removeExtension()).isEqualTo("notes")
+        assertThat("notes.\ttxt".removeExtension()).isEqualTo("notes")
+        assertThat("notes.tar. gz".removeExtension()).isEqualTo("notes.tar")
+    }
+
+    @Test
+    fun removeExtension_returnsEmptyWhenNothingIsBeforeDot() {
+        assertThat(". txt".removeExtension()).isEqualTo("")
+    }
+
+    @Test
+    fun removeExtension_keepsSpaceBeforeDot() {
+        assertThat("notes .txt".removeExtension()).isEqualTo("notes ")
+    }
+
+    @Test
     fun removeExtension_keepsNameWithoutExtension() {
         assertThat("notes".removeExtension()).isEqualTo("notes")
+        assertThat("notes. ".removeExtension()).isEqualTo("notes. ")
     }
 
     @Test
