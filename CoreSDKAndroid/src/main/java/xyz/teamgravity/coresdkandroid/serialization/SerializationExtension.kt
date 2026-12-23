@@ -9,7 +9,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.floatOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -39,7 +38,7 @@ fun Any?.toJsonElement(): JsonElement = when (this) {
 
 /**
  * Value of the element as a string, boolean, number, list, map or null. A whole number is an `Int`, or a `Long` when it
- * does not fit. Every other number is a `Float`, which loses the digits that do not fit.
+ * does not fit. Every other number is a `Double`, which is infinite when the number is too large for it.
  */
 val JsonElement.extractedContent: Any?
     get() {
@@ -49,7 +48,6 @@ val JsonElement.extractedContent: Any?
                 return jsonPrimitive.booleanOrNull
                     ?: jsonPrimitive.intOrNull
                     ?: jsonPrimitive.longOrNull
-                    ?: jsonPrimitive.floatOrNull
                     ?: jsonPrimitive.doubleOrNull
                     ?: jsonPrimitive.contentOrNull
             }
