@@ -9,7 +9,7 @@ import xyz.teamgravity.coresdkandroid.preferences.aead.KeystoreAead
 import xyz.teamgravity.coresdkandroid.preferences.legacy.LegacyDecryptorImp
 
 /**
- * The two DataStores behind [PreferencesImp].
+ * Holds the two DataStores behind [PreferencesImp].
  *
  * @property plain
  * Values of plain keys.

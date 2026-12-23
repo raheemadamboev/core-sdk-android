@@ -23,20 +23,9 @@ import timber.log.Timber
 import xyz.teamgravity.coresdkandroid.coroutine.dispatcher.DispatcherProvider
 
 /**
- * Uses the Play In-App Updates API. An update whose priority, set through the Play Developer API when the release is
- * published, is 4 or 5 is [UpdateManager.Type.Forced]; a lower one is [UpdateManager.Type.Optional]. An update in
- * progress keeps the type this instance started it with. When another instance started it, before the app was restarted
- * for example, the type comes from the priority Play reports at that moment, and is [UpdateManager.Type.Optional]
- * without one.
- *
- * Each instance announces an optional update and a finished download until the app received the event once, while a
- * forced update is announced on every [monitor] call. Any app can send the broadcast that reports a finished download,
- * so the download is announced only after Play's own update info confirms it.
- *
- * @property dispatcher
- * Dispatchers for Play update requests and starting the update flow.
- * @property manager
- * Play client that checks for updates and runs the update flow.
+ * Finds and runs updates through the Play In-App Updates API. An update in progress keeps the type that this instance
+ * started it with. When another instance started it, such as before the app was restarted, the type comes from the
+ * priority that Google Play reports at that moment, and is [UpdateManager.Type.Optional] without one.
  */
 class UpdateManagerImp internal constructor(
     private val dispatcher: DispatcherProvider,
@@ -45,11 +34,6 @@ class UpdateManagerImp internal constructor(
 
     /**
      * Creates the Play update client from [context].
-     *
-     * @param dispatcher
-     * Dispatchers for Play update requests and starting the update flow.
-     * @param context
-     * Context used to create the Play update client.
      */
     constructor(
         dispatcher: DispatcherProvider,

@@ -18,6 +18,13 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.serializer
 import kotlin.reflect.full.createType
 
+/**
+ * Converts a value to JSON: null, a number, boolean, string, enum, list, array, map or serializable object. The keys of
+ * a map become text. Throws for a `Set` and any other class with type parameters, and for a class that is not
+ * serializable.
+ *
+ * @return JSON of the value, or the value itself when it is a [JsonElement] already.
+ */
 fun Any?.toJsonElement(): JsonElement = when (this) {
     null -> JsonNull
     is JsonElement -> this
@@ -31,7 +38,8 @@ fun Any?.toJsonElement(): JsonElement = when (this) {
 }
 
 /**
- * Converts JsonElement to real types with Any.
+ * Value of the element as a string, boolean, number, list, map or null. A whole number is an `Int`, or a `Long` when it
+ * does not fit. Every other number is a `Float`, which loses the digits that do not fit.
  */
 val JsonElement.extractedContent: Any?
     get() {
@@ -52,14 +60,18 @@ val JsonElement.extractedContent: Any?
     }
 
 /**
- * Converts JsonObject values to real types of Any.
+ * Converts the object to a map of plain Kotlin values.
+ *
+ * @return Map with the [extractedContent] of every value.
  */
 fun JsonObject.toExtractedMap(): Map<String, Any?> {
     return mapValues { it.value.extractedContent }
 }
 
 /**
- * Converts Map<String, Any?> to JsonObject.
+ * Converts the map to a JSON object. Accepts the same values as [toJsonElement], and throws for the others.
+ *
+ * @return Object with the JSON of every value.
  */
 fun Map<String, Any?>.toJsonObject(): JsonObject {
     return JsonObject(mapValues { it.value.toJsonElement() })

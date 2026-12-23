@@ -25,19 +25,8 @@ import kotlin.time.Instant
 private typealias PlayReviewManager = com.google.android.play.core.review.ReviewManager
 
 /**
- * Keeps the moment of the first [monitor] call, the launch count, the moment the user chose to be reminded later and
- * whether to keep asking in [preferences], and shows the review through the Play In-App Review API. It counts the waits
- * in 24-hour periods of [clock] since the stored moment, whatever the calendar date or time zone. When the review flow
- * fails, it opens the app's Play Store page instead. After [review] or [deny], it never asks again.
- *
- * @property preferences
- * Storage for the review state.
- * @property dispatcher
- * Dispatchers for storage, Play review requests and opening activities.
- * @property clock
- * Source of the current moment.
- * @property manager
- * Play client that requests and launches the review flow.
+ * Keeps the launch count, the start of each wait and whether to keep asking in [preferences], and shows the review
+ * through the Play In-App Review API.
  */
 class ReviewManagerImp internal constructor(
     private val preferences: Preferences,
@@ -48,15 +37,6 @@ class ReviewManagerImp internal constructor(
 
     /**
      * Creates the Play review client from [context].
-     *
-     * @param preferences
-     * Storage for the review state.
-     * @param dispatcher
-     * Dispatchers for storage, Play review requests and opening activities.
-     * @param clock
-     * Source of the current moment.
-     * @param context
-     * Context used to create the Play review client.
      */
     constructor(
         preferences: Preferences,

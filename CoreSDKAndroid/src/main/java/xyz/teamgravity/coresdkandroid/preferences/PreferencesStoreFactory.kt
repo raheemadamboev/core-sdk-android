@@ -14,9 +14,6 @@ import xyz.teamgravity.coresdkandroid.preferences.legacy.LegacyMigration
 import java.io.File
 import kotlin.coroutines.CoroutineContext
 
-/**
- * Creates the two DataStores behind [PreferencesImp].
- */
 internal object PreferencesStoreFactory {
 
     /**

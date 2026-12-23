@@ -5,20 +5,16 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 /**
- * Converts current LocalDate to LocalDateTime that has maximum hours for the day.
+ * Adds the last time of the day to the date.
+ *
+ * @return This date at 23:59:59.999999999.
  */
 fun LocalDate.atEndOfDay(): LocalDateTime {
     return LocalDateTime.of(this, LocalTime.MAX)
 }
 
-/**
- * Returns true if date is equal to today. Otherwise, returns false.
- */
 val LocalDate.isToday: Boolean
     get() = isEqual(LocalDate.now())
 
-/**
- * Returns true if date is equal to yesterday. Otherwise, returns false.
- */
 val LocalDate.isYesterday: Boolean
     get() = isEqual(LocalDate.now().minusDays(1))

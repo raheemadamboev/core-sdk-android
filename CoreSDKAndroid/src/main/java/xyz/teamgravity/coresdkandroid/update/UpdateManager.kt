@@ -11,7 +11,8 @@ import kotlinx.coroutines.flow.Flow
 interface UpdateManager {
 
     /**
-     * Emits [UpdateEvent]s while an update is found, started and downloaded.
+     * Emits [UpdateEvent]s while an update is found, started and downloaded. Only one collector gets an event, and an
+     * event is lost when nothing collects it at that moment.
      */
     val event: Flow<UpdateEvent>
 
@@ -20,11 +21,9 @@ interface UpdateManager {
     ///////////////////////////////////////////////////////////////////////////
 
     /**
-     * Checks for an update and reports what it finds through [event].
-     *
-     * An optional update and a finished download are reported once. They count as reported only when the app received
-     * the event; when nothing collected [event] at that moment, the next check reports them again. A check that finds
-     * an optional update still downloading reports nothing and follows the download to its end, even after [stop].
+     * Checks for an update and reports what it finds through [event]. A forced update is reported on every check, an
+     * optional one and a finished download only until the app has received the event once. An optional update that is
+     * already downloading is reported when its download ends.
      */
     fun monitor()
 
@@ -34,9 +33,10 @@ interface UpdateManager {
     fun stop()
 
     /**
-     * Checks once whether an update is available.
+     * Asks Google Play once whether an update is available, without sending an [event].
      *
-     * @return Type of the available update, or [Type.None] when there is none.
+     * @return Type of the available update, or [Type.None] when there is none, when an update is already in progress or
+     * when Google Play cannot be asked.
      */
     suspend fun checkAppUpdate(): Type
 
