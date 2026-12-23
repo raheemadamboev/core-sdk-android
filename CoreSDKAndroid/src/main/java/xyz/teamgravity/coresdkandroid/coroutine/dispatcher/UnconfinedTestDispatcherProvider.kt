@@ -5,6 +5,12 @@ import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 
+/**
+ * Provides one [UnconfinedTestDispatcher] as all three dispatchers. New coroutines start right away.
+ *
+ * @param scheduler
+ * Scheduler that keeps the virtual time of the coroutines.
+ */
 class UnconfinedTestDispatcherProvider(
     scheduler: TestCoroutineScheduler
 ) : DispatcherProvider {

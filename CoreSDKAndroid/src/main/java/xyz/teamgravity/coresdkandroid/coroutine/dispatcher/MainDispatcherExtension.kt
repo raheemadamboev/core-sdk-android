@@ -10,13 +10,10 @@ import org.junit.jupiter.api.extension.BeforeEachCallback
 import org.junit.jupiter.api.extension.ExtensionContext
 
 /**
- * JUnit 5 extension that replaces Dispatchers.Main with [dispatcher] before each test and restores it after.
- *
- * Test dispatcher providers built from the scheduler of [dispatcher] share one virtual clock with Dispatchers.Main and
- * runTest.
+ * Replaces [Dispatchers.Main] with [dispatcher] before each JUnit 5 test and restores it afterwards.
  *
  * @property dispatcher
- * Dispatcher that stands in for Dispatchers.Main. UnconfinedTestDispatcher by default.
+ * Dispatcher that stands in for [Dispatchers.Main]. A new [UnconfinedTestDispatcher] by default.
  */
 class MainDispatcherExtension(
     val dispatcher: TestDispatcher = UnconfinedTestDispatcher()

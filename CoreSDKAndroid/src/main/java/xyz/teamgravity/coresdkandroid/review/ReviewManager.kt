@@ -9,7 +9,8 @@ import kotlinx.coroutines.flow.Flow
 interface ReviewManager {
 
     /**
-     * Emits [ReviewEvent.Eligible] when the user should be asked for a review.
+     * Emits [ReviewEvent.Eligible] when the user can be asked for a review. An event waits until it is collected, and
+     * only one collector gets it.
      */
     val event: Flow<ReviewEvent>
 
@@ -18,12 +19,12 @@ interface ReviewManager {
     ///////////////////////////////////////////////////////////////////////////
 
     /**
-     * Counts this launch and emits [ReviewEvent.Eligible] through [event] when every condition is met.
-     *
-     * Waits are counted in 24-hour periods since the moment they started, whatever the calendar date or time zone.
+     * Counts this launch and emits [ReviewEvent.Eligible] through [event] when every condition is met. Does nothing
+     * after [review] or [deny].
      *
      * @param installDays
-     * 24-hour periods that must pass since the first launch counted by this function. 3 by default.
+     * 24-hour periods that must pass since the first launch counted by this function, whatever the calendar date or
+     * time zone. 3 by default.
      * @param launchTimes
      * Launches that must happen. 10 by default.
      * @param remindInterval
@@ -36,17 +37,18 @@ interface ReviewManager {
     )
 
     /**
-     * Asks again after the remind interval.
+     * Postpones the question until the interval passed to [monitor] is over.
      */
     fun remindLater()
 
     /**
-     * Never asks again.
+     * Ends the questions for good.
      */
     fun deny()
 
     /**
-     * Launches the in-app review flow, or opens the app's Play Store page when the flow fails.
+     * Launches the in-app review flow, or opens the app's Play Store page when the flow fails. Ends the questions for
+     * good, whether or not the user writes a review.
      *
      * @param activity
      * Activity that hosts the review flow.

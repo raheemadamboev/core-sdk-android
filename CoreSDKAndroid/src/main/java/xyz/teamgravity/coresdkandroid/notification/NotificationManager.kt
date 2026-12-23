@@ -11,6 +11,14 @@ import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.Action
 
+/**
+ * Creates, posts and removes the notifications of the app and creates their channels.
+ *
+ * @property application
+ * Application that the notifications belong to. Its resources provide their texts and icons.
+ * @property manager
+ * System service that the notifications go through.
+ */
 class NotificationManager(
     private val application: Application,
     private val manager: NotificationManager
@@ -122,6 +130,14 @@ class NotificationManager(
         return style.build() ?: builder.build()
     }
 
+    /**
+     * Posts a notification. Does nothing while [areNotificationsEnabled] returns false.
+     *
+     * @param id
+     * Id of the notification, unique in the app. A visible notification with the same id is replaced.
+     * @param notification
+     * Notification to post.
+     */
     fun show(
         id: Int,
         notification: Notification
@@ -131,10 +147,19 @@ class NotificationManager(
         }
     }
 
+    /**
+     * Removes a notification.
+     *
+     * @param id
+     * Id that the notification was posted with.
+     */
     fun hide(id: Int) {
         manager.cancel(id)
     }
 
+    /**
+     * Removes every notification of the app.
+     */
     fun hideAll() {
         manager.cancelAll()
     }

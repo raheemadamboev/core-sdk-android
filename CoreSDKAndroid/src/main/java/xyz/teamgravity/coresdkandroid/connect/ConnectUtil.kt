@@ -8,6 +8,9 @@ import xyz.teamgravity.coresdkandroid.android.safelyStartActivity
 
 object ConnectUtil {
 
+    /**
+     * Path of Gravity's Play Store page, the same in a link to the app and in one to the web.
+     */
     private const val GRAVITY = "dev?id=5173702047357476752"
 
     ///////////////////////////////////////////////////////////////////////////
@@ -15,13 +18,13 @@ object ConnectUtil {
     ///////////////////////////////////////////////////////////////////////////
 
     /**
-     * Returns Play Store page url for the app.
+     * Builds the web link to the Play Store page of an app.
      *
      * @param context
-     * Context.
+     * Context whose package name is the default for [packageName].
      * @param packageName
-     * Package name of the app. Current app's package name is provided by default.
-     *
+     * Package name of the app. This app by default.
+     * @return Link that starts with `https`.
      */
     fun getAppPlayStorePageUrl(
         context: Context,
@@ -31,14 +34,14 @@ object ConnectUtil {
     }
 
     /**
-     * Shares text with other apps.
+     * Shares text with an app that the user picks.
      *
      * @param context
-     * Context.
+     * Context of an activity, which the list of apps opens from.
      * @param text
-     * Text that is shared.
+     * Text to share.
      * @param chooserTitle
-     * Title for the chooser modal.
+     * Title of the list of apps.
      */
     fun shareText(
         context: Context,
@@ -53,16 +56,16 @@ object ConnectUtil {
     }
 
     /**
-     * Navigates the user to connect us via Email.
+     * Opens a new email in an app that the user picks.
      *
      * @param context
-     * Context.
+     * Context of an activity, which the list of apps opens from.
      * @param email
-     * Email to sent.
+     * Address that the email goes to.
      * @param subject
      * Subject of the email.
      * @param chooserTitle
-     * Title for the chooser modal.
+     * Title of the list of apps.
      */
     fun connectViaEmail(
         context: Context,
@@ -79,13 +82,13 @@ object ConnectUtil {
     }
 
     /**
-     * Navigates the user to app Play Store page. First, it tries to navigate user to app page in Play Store app. If Play Store app doesn't exist
-     * in user's device, it tries to navigate to app's page in web app if it exists in user's device.
+     * Opens the Play Store page of an app, on the web when the Play Store is not installed. Does nothing when no app
+     * can open the web page either.
      *
      * @param context
-     * Context.
+     * Context of an activity, which the page opens from.
      * @param packageName
-     * Package name of the app. Current app's package name is provided by default.
+     * Package name of the app. This app by default.
      */
     fun viewAppPlayStorePage(
         context: Context,
@@ -108,11 +111,11 @@ object ConnectUtil {
     }
 
     /**
-     * Navigates the user to Gravity Play Store page. First, it tries to navigate user to Gravity page in Play Store app. If Play Store app doesn't exist
-     * in user's device, it tries to navigate to Gravity page in web app if it exists in user's device.
+     * Opens Gravity's Play Store page, on the web when the Play Store is not installed. Does nothing when no app can
+     * open the web page either.
      *
      * @param context
-     * Context.
+     * Context of an activity, which the page opens from.
      */
     fun viewGravityPlayStorePage(context: Context) {
         context.safelyStartActivity(

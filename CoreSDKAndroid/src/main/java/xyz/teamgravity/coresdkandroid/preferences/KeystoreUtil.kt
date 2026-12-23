@@ -4,9 +4,6 @@ import xyz.teamgravity.coresdkandroid.preferences.exception.KeystoreKeyMissingEx
 import xyz.teamgravity.coresdkandroid.preferences.exception.KeystoreUnavailableException
 import javax.crypto.BadPaddingException
 
-/**
- * Tells errors that will never go away from errors that may be gone on the next attempt.
- */
 internal object KeystoreUtil {
 
     private const val ATTEMPTS = 2

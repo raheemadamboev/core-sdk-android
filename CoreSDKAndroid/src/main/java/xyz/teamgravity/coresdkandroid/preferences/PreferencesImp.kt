@@ -20,18 +20,9 @@ import xyz.teamgravity.coresdkandroid.preferences.exception.KeystoreUnavailableE
 import java.io.IOException
 
 /**
- * Keeps values in two Jetpack DataStore files. Values of plain keys are in `CoreSDKAndroid_Preferences`. Values of
- * encrypted keys are in `CoreSDKAndroid_EncryptedPreferences`, which Tink encrypts as a whole with a key from the
- * Android Keystore. The first use of an encrypted key moves the values that releases before 1.0.49 encrypted. They
- * arrive as Strings, because those releases did not record any other type.
- *
- * When a file cannot be read, the getters emit the default. While the Keystore is unavailable, values of encrypted keys
- * stay as they are: a new value is not stored, and a null value removes nothing.
- *
- * @property dispatcher
- * Dispatchers for DataStore work.
- * @property stores
- * DataStores for the values of plain and encrypted keys.
+ * Keeps the values in two Jetpack DataStore files, and encrypts the one for encrypted keys as a whole with a key from
+ * the Android Keystore. A process can have only one instance, because DataStore does not allow two on the same file.
+ * The first use of an encrypted key moves the values that releases before 1.0.49 encrypted, all of them as Strings.
  */
 class PreferencesImp internal constructor(
     private val dispatcher: DispatcherProvider,
@@ -39,12 +30,7 @@ class PreferencesImp internal constructor(
 ) : Preferences {
 
     /**
-     * Opens both files in the app's own storage.
-     *
-     * @param dispatcher
-     * Dispatchers for DataStore work.
-     * @param context
-     * Context that owns the files.
+     * Keeps both files in the app's own storage.
      */
     constructor(
         dispatcher: DispatcherProvider,
@@ -57,11 +43,9 @@ class PreferencesImp internal constructor(
         )
     )
 
-    /**
-     * DataStore wraps the error when a read or write fails, and only suppresses it when replacing a corrupt file fails.
-     */
     private fun isKeystoreUnavailable(t: Throwable): Boolean {
         if (t is KeystoreUnavailableException) return true
+        // DataStore wraps the error when a read or write fails, and only suppresses it when replacing a corrupt file fails.
         return (listOfNotNull(t.cause) + t.suppressed).any { isKeystoreUnavailable(it) }
     }
 

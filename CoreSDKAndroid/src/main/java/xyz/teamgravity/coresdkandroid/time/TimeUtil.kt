@@ -12,40 +12,44 @@ object TimeUtil {
     ///////////////////////////////////////////////////////////////////////////
 
     /**
-     * Converts [millis] to LocalDate.
+     * Converts a moment to its date in the default time zone of the device.
      *
      * @param millis
-     * Epoch millis to convert to LocalDate.
+     * Moment in epoch milliseconds.
+     * @return Date at that moment.
      */
     fun fromLongToLocalDate(millis: Long): LocalDate {
         return Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
     }
 
     /**
-     * Converts [millis] to LocalDateTime.
+     * Converts a moment to its date and time in the default time zone of the device.
      *
      * @param millis
-     * Epoch millis to convert to LocalDateTime.
+     * Moment in epoch milliseconds.
+     * @return Date and time at that moment.
      */
     fun fromLongToLocalDateTime(millis: Long): LocalDateTime {
         return Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDateTime()
     }
 
     /**
-     * Converts passed [date] LocalDate to long epoch millis.
+     * Converts a date to the moment it starts in the default time zone of the device.
      *
      * @param date
-     * LocalDate to convert to epoch milliseconds.
+     * Date to convert.
+     * @return Start of the day in epoch milliseconds.
      */
     fun fromLocalDateToLong(date: LocalDate): Long {
         return fromLocalDateTimeToLong(date.atStartOfDay())
     }
 
     /**
-     * Converts passed [date] LocalDateTime to long epoch millis.
+     * Converts a date and time to its moment in the default time zone of the device.
      *
      * @param date
-     * LocalDateTime to convert to epoch milliseconds.
+     * Date and time to convert.
+     * @return Moment in epoch milliseconds.
      */
     fun fromLocalDateTimeToLong(date: LocalDateTime): Long {
         return date.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()

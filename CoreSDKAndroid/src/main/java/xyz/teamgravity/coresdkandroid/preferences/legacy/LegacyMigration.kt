@@ -14,12 +14,9 @@ import java.security.GeneralSecurityException
 import kotlin.io.encoding.Base64
 
 /**
- * Moves the values that releases before 1.0.49 encrypted from [store] into the encrypted DataStore. Those releases kept
- * them among the plain values, as Base64 of the IV size, the IV and the encrypted bytes. They did not record the type, so
- * every value is moved as a String.
- *
- * A value that can never be decrypted stays in [store]. When the old key is only unavailable, nothing moves and the
- * next access tries again.
+ * Moves the values that releases before 1.0.49 encrypted from [store] into the encrypted DataStore, all of them as
+ * Strings, because those releases did not record the type. A value that can never be decrypted stays in [store]. When
+ * the old key is only unavailable, nothing moves and the next access tries again.
  *
  * @property store
  * DataStore with the plain values and the old encrypted ones.
@@ -72,6 +69,7 @@ internal class LegacyMigration(
     }
 
     private fun parse(value: String): Payload? {
+        // Old releases stored Base64 of the IV size as a 4-byte Int, the IV and the encrypted bytes.
         val bytes = try {
             Base64.decode(value)
         } catch (_: IllegalArgumentException) {
