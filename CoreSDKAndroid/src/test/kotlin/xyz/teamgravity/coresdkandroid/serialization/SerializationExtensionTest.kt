@@ -9,9 +9,14 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.Test
 
 class SerializationExtensionTest {
+
+    private fun extract(json: String): Any? {
+        return CoreJson.parseToJsonElement(json).extractedContent
+    }
 
     @Test
     fun toJsonElement_returnsJsonNullForNull() {
@@ -81,10 +86,40 @@ class SerializationExtensionTest {
     }
 
     @Test
-    fun extractedContent_returnsNumbersWithTheirSmallestType() {
-        assertThat(JsonPrimitive(7).extractedContent).isEqualTo(7)
-        assertThat(JsonPrimitive(Long.MAX_VALUE).extractedContent).isEqualTo(Long.MAX_VALUE)
-        assertThat(JsonPrimitive(1.5).extractedContent).isEqualTo(1.5F)
+    fun extractedContent_returnsIntOrLongForWholeNumbers() {
+        assertThat(extract("7")).isEqualTo(7)
+        assertThat(extract("9223372036854775807")).isEqualTo(Long.MAX_VALUE)
+    }
+
+    @Test
+    fun extractedContent_returnsDoubleForDecimals() {
+        assertThat(extract("19.99")).isEqualTo(19.99)
+        assertThat(extract("3.141592653589793")).isEqualTo(3.141592653589793)
+        assertThat(extract("1234567.89")).isEqualTo(1234567.89)
+        assertThat(extract("5.0")).isEqualTo(5.0)
+    }
+
+    @Test
+    fun extractedContent_returnsDoubleForWholeNumberTooLargeForLong() {
+        assertThat(extract("12345678901234567890")).isEqualTo(1.2345678901234567E19)
+    }
+
+    @Test
+    fun extractedContent_returnsInfinityForNumberTooLargeForDouble() {
+        assertThat(extract("1e400")).isEqualTo(Double.POSITIVE_INFINITY)
+        assertThat(extract("-1e400")).isEqualTo(Double.NEGATIVE_INFINITY)
+    }
+
+    @Test
+    fun extractedContent_returnsDoubleInsideObjectAndArray() {
+        assertThat(extract("""{"price":19.99}""")).isEqualTo(mapOf("price" to 19.99))
+        assertThat(extract("[19.99]")).isEqualTo(listOf(19.99))
+    }
+
+    @Test
+    fun extractedContent_returnsSameDoubleAfterToJsonElement() {
+        assertThat(3.141592653589793.toJsonElement().extractedContent).isEqualTo(3.141592653589793)
+        assertThat(Double.MAX_VALUE.toJsonElement().extractedContent).isEqualTo(Double.MAX_VALUE)
     }
 
     @Test
@@ -111,6 +146,13 @@ class SerializationExtensionTest {
         val element = JsonObject(mapOf("title" to JsonPrimitive("Groceries"), "pages" to JsonPrimitive(2), "deleted" to JsonNull))
 
         assertThat(element.toExtractedMap()).isEqualTo(mapOf("title" to "Groceries", "pages" to 2, "deleted" to null))
+    }
+
+    @Test
+    fun toExtractedMap_returnsDoubleForDecimals() {
+        val element = CoreJson.parseToJsonElement("""{"price":19.99}""").jsonObject
+
+        assertThat(element.toExtractedMap()).isEqualTo(mapOf("price" to 19.99))
     }
 
     @Test
