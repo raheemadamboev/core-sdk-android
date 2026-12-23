@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- NotificationManagerTest -->
+    <string name="channel_test_name">Test channel</string>
+    <string name="channel_test_description">Notifications of the device tests</string>
+</resources>

@@ -6,28 +6,44 @@ import kotlin.math.roundToInt
 object SizeUtil {
 
     /**
-     * Converts DP to PX.
+     * Converts dp to pixels with the display density of the system.
+     *
+     * @param dp
+     * Size in dp.
+     * @return Size in pixels, rounded to the nearest whole number.
      */
     fun dpToPx(dp: Float): Int {
         return (dp * Resources.getSystem().displayMetrics.density).roundToInt()
     }
 
     /**
-     * Converts DP to PX.
+     * Converts dp to pixels with the display density of the system.
+     *
+     * @param dp
+     * Size in dp.
+     * @return Size in pixels, rounded to the nearest whole number.
      */
     fun dpToPx(dp: Int): Int {
         return dpToPx(dp.toFloat())
     }
 
     /**
-     * Converts PX to DP.
+     * Converts pixels to dp with the display density of the system.
+     *
+     * @param px
+     * Size in pixels.
+     * @return Size in dp, not rounded.
      */
     fun pxToDp(px: Float): Float {
         return px / Resources.getSystem().displayMetrics.density
     }
 
     /**
-     * Converts PX to DP.
+     * Converts pixels to dp with the display density of the system.
+     *
+     * @param px
+     * Size in pixels.
+     * @return Size in dp, not rounded.
      */
     fun pxToDp(px: Int): Float {
         return pxToDp(px.toFloat())

@@ -1,7 +1,9 @@
 package xyz.teamgravity.coresdkandroid.android
 
 /**
- * Returns the int value if the value is not null. Otherwise, returns 0.
+ * Turns a number that may be null into one that is not.
+ *
+ * @return This number, or 0 when it is null.
  */
 fun Int?.orZero(): Int {
     return this ?: 0

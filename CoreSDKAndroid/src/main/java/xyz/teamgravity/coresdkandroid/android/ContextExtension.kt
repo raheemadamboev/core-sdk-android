@@ -11,17 +11,17 @@ import android.graphics.drawable.Drawable
 import androidx.annotation.DrawableRes
 import androidx.annotation.RawRes
 import androidx.core.content.ContextCompat
-import androidx.core.content.getSystemService
 import timber.log.Timber
 import java.util.Locale
 
 /**
- * Safely starts activity. If activity is not found or not permitted, calls [onError] lambda.
+ * Starts an activity, and calls [onError] instead of throwing when that fails. Still throws when this context is not an
+ * activity and [intent] lacks [Intent.FLAG_ACTIVITY_NEW_TASK].
  *
  * @param intent
- * Intent to start.
+ * Intent of the activity to start.
  * @param onError
- * Lambda that is called when starting activity is not found or not permitted.
+ * Called when no activity can handle [intent] or the app is not allowed to start it. Does nothing by default.
  */
 fun Context.safelyStartActivity(
     intent: Intent,
@@ -39,26 +39,30 @@ fun Context.safelyStartActivity(
 }
 
 /**
- * Returns `true` if the app is currently in dark mode (respects `AppCompatDelegate` overrides).
+ * Checks if this context is in dark mode, which includes a theme that the app chose for it.
+ *
+ * @return True if the resources of this context use dark mode, false otherwise.
  */
 fun Context.isDarkMode(): Boolean {
     return (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 }
 
 /**
- * Returns `true` if the system-wide dark mode is enabled, ignoring any app-level override.
+ * Checks if the system is in dark mode right now, whatever theme the app uses. After
+ * [UiModeManager.setApplicationNightMode] it checks the app's own choice instead.
+ *
+ * @return True if dark mode is on, false otherwise.
  */
+@Suppress("UnusedReceiverParameter")
 fun Context.isSystemInDarkMode(): Boolean {
-    val uiModeManager = getSystemService<UiModeManager>()
-    return uiModeManager?.nightMode == UiModeManager.MODE_NIGHT_YES
+    return (Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 }
 
 /**
- * Applies [locale] to this `Context`'s resources in place via the deprecated
- * `Resources.updateConfiguration` API. Mutates the existing resources, so
- * subsequent string/resource lookups on this `Context` use the new language.
+ * Changes the language of this context's resources in place, and the default locale of the whole app.
  *
- * @param locale a BCP 47 language tag (e.g. `"en"`, `"fr"`, `"zh-Hant"`).
+ * @param locale
+ * BCP 47 tag of the language, such as `en`, `fr` or `zh-Hant`.
  */
 fun Context.setLocale(locale: String) {
     val locale = Locale.forLanguageTag(locale)
@@ -70,11 +74,12 @@ fun Context.setLocale(locale: String) {
 }
 
 /**
- * Returns a new `Context` configured with [locale], leaving the receiver
- * untouched. Intended for use in `attachBaseContext` to localize an
- * `Activity` or `Application`.
+ * Creates a copy of this context in another language, and leaves the resources of this one as they are. Also changes
+ * the default locale of the whole app.
  *
- * @param locale a BCP 47 language tag (e.g. `"en"`, `"fr"`, `"zh-Hant"`).
+ * @param locale
+ * BCP 47 tag of the language, such as `en`, `fr` or `zh-Hant`.
+ * @return New context whose resources use [locale].
  */
 fun Context.changeLocale(locale: String): Context {
     val locale = Locale.forLanguageTag(locale)
@@ -84,18 +89,39 @@ fun Context.changeLocale(locale: String): Context {
     return createConfigurationContext(config)
 }
 
+/**
+ * Finds a drawable resource of the app by its name.
+ *
+ * @param name
+ * Name of the drawable, with or without a file extension.
+ * @return Resource id of the drawable, or 0 when there is none with this name.
+ */
 @DrawableRes
 @SuppressLint("DiscouragedApi")
 fun Context.getDrawableResourceIdFromName(name: String): Int {
     return resources.getIdentifier(name.removeExtension(), "drawable", packageName)
 }
 
+/**
+ * Finds a raw resource of the app by its name.
+ *
+ * @param name
+ * Name of the raw file, with or without a file extension.
+ * @return Resource id of the raw file, or 0 when there is none with this name.
+ */
 @RawRes
 @SuppressLint("DiscouragedApi")
 fun Context.getRawResourceIdFromName(name: String): Int {
     return resources.getIdentifier(name.removeExtension(), "raw", packageName)
 }
 
+/**
+ * Loads a drawable of the app by its name.
+ *
+ * @param name
+ * Name of the drawable, with or without a file extension.
+ * @return Drawable, or null when there is none with this name.
+ */
 fun Context.getDrawableFromName(name: String): Drawable? {
     return try {
         ContextCompat.getDrawable(this, getDrawableResourceIdFromName(name))

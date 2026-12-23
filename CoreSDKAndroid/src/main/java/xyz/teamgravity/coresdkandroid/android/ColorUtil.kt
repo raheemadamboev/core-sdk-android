@@ -6,9 +6,6 @@ import androidx.core.graphics.toColorInt
 
 object ColorUtil {
 
-    /**
-     * Tries to parse color. If passed [color] is null or invalid, it executes the [onDefault] lambda.
-     */
     @ColorInt
     private fun safelyParseColor(
         color: String?,
@@ -17,7 +14,7 @@ object ColorUtil {
         if (color.isNullOrBlank()) return onDefault()
         return try {
             color.toColorInt()
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             onDefault()
         }
     }
@@ -27,14 +24,13 @@ object ColorUtil {
     ///////////////////////////////////////////////////////////////////////////
 
     /**
-     * Parses the color string, and returns the corresponding color-int.
-     * Parses the [color] if it is not null and valid. If [color] is null or invalid, it tries to parse [default].
-     * If [default] is null or invalid after all, it just returns [Color.TRANSPARENT].
+     * Parses a color in the format `#RRGGBB` or `#AARRGGBB`, or by its name, such as `red`.
      *
      * @param color
-     * String color that needs to be parsed.
+     * Text of the color.
      * @param default
-     * String color that needs to be parsed if [color] is null or invalid.
+     * Text of the color to use when [color] is null, blank or invalid.
+     * @return Color as an ARGB int, or [Color.TRANSPARENT] when neither text is a valid color.
      */
     @ColorInt
     fun parseColor(

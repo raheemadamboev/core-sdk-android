@@ -30,20 +30,22 @@ private fun Activity.setNavigationBarModeImp(isLight: Boolean) {
 ///////////////////////////////////////////////////////////////////////////
 
 /**
- * Sets status bar and navigation bar color properly according to sdk int.
+ * Colors the status bar and the navigation bar with a color resource. On Android 15 and newer, the color becomes the
+ * background of the window instead, and the content starts below the status bar.
  *
  * @param color
- * Color resource id.
+ * Resource id of the color.
  */
 fun Activity.setStatusNavigationBarColorResource(@ColorRes color: Int) {
     setStatusNavigationBarColor(ContextCompat.getColor(this, color))
 }
 
 /**
- * Sets status bar and navigation bar color properly according to sdk int.
+ * Colors the status bar and the navigation bar. On Android 15 and newer, the color becomes the background of the window
+ * instead, and the content starts below the status bar.
  *
  * @param color
- * Color int.
+ * Color as an ARGB int.
  */
 fun Activity.setStatusNavigationBarColor(@ColorInt color: Int) {
     if (BuildUtil.atLeast35()) {
@@ -62,12 +64,13 @@ fun Activity.setStatusNavigationBarColor(@ColorInt color: Int) {
 }
 
 /**
- * Overrides enter transition of activity on devices that run on Android 13 (API 33) or lower.
+ * Overrides the animation of the activity transition that was just started. Takes effect only right after
+ * `startActivity()` or `finish()`, and does nothing on Android 14 and newer.
  *
  * @param enterAnim
- * Enter animation resource id.
+ * Animation resource of the activity that appears, or 0 for no animation.
  * @param exitAnim
- * Exit animation resource id.
+ * Animation resource of the activity that disappears, or 0 for no animation.
  */
 fun Activity.overridePre34EnterTransition(
     @AnimRes enterAnim: Int,
@@ -80,22 +83,13 @@ fun Activity.overridePre34EnterTransition(
 }
 
 /**
- * Overrides enter transition of activity on devices that run on Android 14 (API 34) or higher.
- *
- * Call it in target activity's onCreate function after super.onCreate() and before setContentView().
- *
- * ```kotlin
- * override fun onCreate(savedInstanceState: Bundle?) {
- *   super.onCreate(savedInstanceState)
- *   overridePost34EnterTransition()
- *   setContentView()
- * }
- * ```
+ * Overrides the animation that plays when this activity opens. Takes effect only when it is called in `onCreate()` of
+ * the activity that opens, and does nothing on Android 13 and older.
  *
  * @param enterAnim
- * Enter animation resource id.
+ * Animation resource of this activity, or 0 for no animation.
  * @param exitAnim
- * Exit animation resource id.
+ * Animation resource of the activity that disappears, or 0 for no animation.
  */
 fun Activity.overridePost34EnterTransition(
     @AnimRes enterAnim: Int,
@@ -107,49 +101,50 @@ fun Activity.overridePost34EnterTransition(
 }
 
 /**
- * Sets the status bar and navigation bar to have light content (dark icons).
+ * Makes the icons of the status bar and the navigation bar dark, for bars with a light background.
  */
 fun Activity.setLightBars() {
     setBarsModeImp(true)
 }
 
 /**
- * Sets the status bar and navigation bar to have dark content (light icons).
+ * Makes the icons of the status bar and the navigation bar light, for bars with a dark background.
  */
 fun Activity.setDarkBars() {
     setBarsModeImp(false)
 }
 
 /**
- * Sets the status bar to have light content (dark icons).
+ * Makes the icons of the status bar dark, for a bar with a light background.
  */
 fun Activity.setLightStatusBar() {
     setStatusBarModeImp(true)
 }
 
 /**
- * Sets the status bar to have dark content (light icons).
+ * Makes the icons of the status bar light, for a bar with a dark background.
  */
 fun Activity.setDarkStatusBar() {
     setStatusBarModeImp(false)
 }
 
 /**
- * Sets the navigation bar to have light content (dark icons).
+ * Makes the icons of the navigation bar dark, for a bar with a light background.
  */
 fun Activity.setLightNavigationBar() {
     setNavigationBarModeImp(true)
 }
 
 /**
- * Sets the navigation bar to have dark content (light icons).
+ * Makes the icons of the navigation bar light, for a bar with a dark background.
  */
 fun Activity.setDarkNavigationBar() {
     setNavigationBarModeImp(false)
 }
 
 /**
- * Sets the navigation bar to have transparent background.
+ * Stops the system from drawing a background behind a navigation bar that is already transparent. Does not change the
+ * color of the bar, and does nothing on Android 9 and older.
  */
 fun Activity.setNavigationBarTransparent() {
     if (BuildUtil.atLeast29()) window.isNavigationBarContrastEnforced = false

@@ -10,9 +10,9 @@ object BuildUtil {
     ///////////////////////////////////////////////////////////////////////////
 
     /**
-     * Checks if device is running at least on Oreo (Android 8.1).
+     * Checks for Android 8.1 (API 27, Oreo).
      *
-     * @return true if device is running on API 27 (Android 8.1) or above, false otherwise.
+     * @return True if the device runs Android 8.1 or newer, false otherwise.
      */
     @ChecksSdkIntAtLeast(Build.VERSION_CODES.O_MR1)
     fun atLeast27(): Boolean {
@@ -20,9 +20,9 @@ object BuildUtil {
     }
 
     /**
-     * Checks if device is running at least on Pie (Android 9).
+     * Checks for Android 9 (API 28, Pie).
      *
-     * @return true if device is running on API 28 (Android 9) or above, false otherwise.
+     * @return True if the device runs Android 9 or newer, false otherwise.
      */
     @ChecksSdkIntAtLeast(Build.VERSION_CODES.P)
     fun atLeast28(): Boolean {
@@ -30,9 +30,9 @@ object BuildUtil {
     }
 
     /**
-     * Checks if device is running at least on Quince Tart (Android 10).
+     * Checks for Android 10 (API 29, Quince Tart).
      *
-     * @return true if device is running on API 29 (Android 10) or above, false otherwise.
+     * @return True if the device runs Android 10 or newer, false otherwise.
      */
     @ChecksSdkIntAtLeast(Build.VERSION_CODES.Q)
     fun atLeast29(): Boolean {
@@ -40,9 +40,9 @@ object BuildUtil {
     }
 
     /**
-     * Checks if device is running at least on Red Velvet Cake (Android 11).
+     * Checks for Android 11 (API 30, Red Velvet Cake).
      *
-     * @return true if device is running on API 30 (Android 11) or above, false otherwise.
+     * @return True if the device runs Android 11 or newer, false otherwise.
      */
     @ChecksSdkIntAtLeast(Build.VERSION_CODES.R)
     fun atLeast30(): Boolean {
@@ -50,9 +50,9 @@ object BuildUtil {
     }
 
     /**
-     * Checks if device is running at least on Snow Cone (Android 12).
+     * Checks for Android 12 (API 31, Snow Cone).
      *
-     * @return true if device is running on API 31 (Android 12) or above, false otherwise.
+     * @return True if the device runs Android 12 or newer, false otherwise.
      */
     @ChecksSdkIntAtLeast(Build.VERSION_CODES.S)
     fun atLeast31(): Boolean {
@@ -60,9 +60,9 @@ object BuildUtil {
     }
 
     /**
-     * Checks if device is running at least on Snow Cone (Android 12L).
+     * Checks for Android 12L (API 32, Snow Cone v2).
      *
-     * @return true if device is running on API 32 (Android 12L) or above, false otherwise.
+     * @return True if the device runs Android 12L or newer, false otherwise.
      */
     @ChecksSdkIntAtLeast(Build.VERSION_CODES.S_V2)
     fun atLeast32(): Boolean {
@@ -70,9 +70,9 @@ object BuildUtil {
     }
 
     /**
-     * Checks if device is running at least on Tiramisu (Android 13).
+     * Checks for Android 13 (API 33, Tiramisu).
      *
-     * @return true if device is running on API 33 (Android 13) or above, false otherwise.
+     * @return True if the device runs Android 13 or newer, false otherwise.
      */
     @ChecksSdkIntAtLeast(Build.VERSION_CODES.TIRAMISU)
     fun atLeast33(): Boolean {
@@ -80,9 +80,9 @@ object BuildUtil {
     }
 
     /**
-     * Checks if device is running at least on Upside Down Cake (Android 14).
+     * Checks for Android 14 (API 34, Upside Down Cake).
      *
-     * @return true if device is running on API 34 (Android 14) or above, false otherwise.
+     * @return True if the device runs Android 14 or newer, false otherwise.
      */
     @ChecksSdkIntAtLeast(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     fun atLeast34(): Boolean {
@@ -90,9 +90,9 @@ object BuildUtil {
     }
 
     /**
-     * Checks if device is running at least on Vanilla Ice Cream (Android 15).
+     * Checks for Android 15 (API 35, Vanilla Ice Cream).
      *
-     * @return true if device is running on API 35 (Android 15) or above, false otherwise.
+     * @return True if the device runs Android 15 or newer, false otherwise.
      */
     @ChecksSdkIntAtLeast(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     fun atLeast35(): Boolean {
@@ -100,12 +100,52 @@ object BuildUtil {
     }
 
     /**
-     * Checks if device is running at least on Baklava (Android 16).
+     * Checks for Android 16 (API 36, Baklava).
      *
-     * @return true if device is running on API 36 (Android 16) or above, false otherwise.
+     * @return True if the device runs Android 16 or newer, false otherwise.
      */
     @ChecksSdkIntAtLeast(Build.VERSION_CODES.BAKLAVA)
     fun atLeast36(): Boolean {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
+    }
+
+    /**
+     * Checks for Android 16 QPR2 (API 36.1, Baklava).
+     *
+     * @return True if the device runs Android 16 QPR2 or newer, false otherwise.
+     */
+    @ChecksSdkIntAtLeast(Build.VERSION_CODES_FULL.BAKLAVA_1)
+    fun atLeast36Minor1(): Boolean {
+        return atLeast36() && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1
+    }
+
+    /**
+     * Checks for Android 17 (API 37, Cinnamon Bun).
+     *
+     * @return True if the device runs Android 17 or newer, false otherwise.
+     */
+    @ChecksSdkIntAtLeast(Build.VERSION_CODES.CINNAMON_BUN)
+    fun atLeast37(): Boolean {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN
+    }
+
+    /**
+     * Checks for Android 17 QPR1 (API 37.1, Cinnamon Bun).
+     *
+     * @return True if the device runs Android 17 QPR1 or newer, false otherwise.
+     */
+    @ChecksSdkIntAtLeast(Build.VERSION_CODES_FULL.CINNAMON_BUN_1)
+    fun atLeast37Minor1(): Boolean {
+        return atLeast37() && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.CINNAMON_BUN_1
+    }
+
+    /**
+     * Checks for Android 17 QPR2 (API 37.2, Cinnamon Bun).
+     *
+     * @return True if the device runs Android 17 QPR2 or newer, false otherwise.
+     */
+    @ChecksSdkIntAtLeast(Build.VERSION_CODES_FULL.CINNAMON_BUN_2)
+    fun atLeast37Minor2(): Boolean {
+        return atLeast37() && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.CINNAMON_BUN_2
     }
 }
