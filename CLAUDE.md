@@ -92,4 +92,4 @@ Production apps depend on this library.
 
 ## OpenSpec
 
-OpenSpec is set up (`openspec/config.yaml` with the `spec-driven` schema). `openspec/specs/` holds the current specs, and finished changes are in `openspec/changes/archive/`.
+OpenSpec is set up (`openspec/config.yaml` with the `spec-driven` schema). `openspec/specs/` holds the current specs, and finished changes are in `openspec/changes/archive/`, which Git ignores because the repo is public.
