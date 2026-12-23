@@ -274,6 +274,11 @@ class ContextExtensionTest {
     }
 
     @Test
+    fun getDrawableResourceIdFromName_findsDrawableWithSpaceAfterDot() {
+        assertThat(context.getDrawableResourceIdFromName("ic_test. png")).isEqualTo(R.drawable.ic_test)
+    }
+
+    @Test
     fun getDrawableResourceIdFromName_returnsZeroForMissingName() {
         assertThat(context.getDrawableResourceIdFromName("ic_missing")).isEqualTo(0)
     }
@@ -282,6 +287,11 @@ class ContextExtensionTest {
     fun getRawResourceIdFromName_findsRawFileWithOrWithoutExtension() {
         assertThat(context.getRawResourceIdFromName("data_test")).isEqualTo(R.raw.data_test)
         assertThat(context.getRawResourceIdFromName("data_test.json")).isEqualTo(R.raw.data_test)
+    }
+
+    @Test
+    fun getRawResourceIdFromName_findsRawFileWithSpaceAfterDot() {
+        assertThat(context.getRawResourceIdFromName("data_test. json")).isEqualTo(R.raw.data_test)
     }
 
     @Test

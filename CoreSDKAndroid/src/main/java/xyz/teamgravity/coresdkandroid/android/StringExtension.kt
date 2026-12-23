@@ -63,9 +63,8 @@ fun String.extension(): String? {
  * @return Text before the extension, or the same text when it has no extension.
  */
 fun String.removeExtension(): String {
-    val extension = extension() ?: return this
-    val value = trim()
-    return value.substring(0, value.length - (extension.length + 1))
+    if (extension() == null) return this
+    return trim().substringBeforeLast(".")
 }
 
 /**
