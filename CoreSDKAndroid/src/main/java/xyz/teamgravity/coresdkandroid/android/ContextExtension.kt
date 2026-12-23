@@ -11,7 +11,6 @@ import android.graphics.drawable.Drawable
 import androidx.annotation.DrawableRes
 import androidx.annotation.RawRes
 import androidx.core.content.ContextCompat
-import androidx.core.content.getSystemService
 import timber.log.Timber
 import java.util.Locale
 
@@ -49,13 +48,14 @@ fun Context.isDarkMode(): Boolean {
 }
 
 /**
- * Checks if dark mode is turned on in the system settings, whatever theme the app uses.
+ * Checks if the system is in dark mode right now, whatever theme the app uses. After
+ * [UiModeManager.setApplicationNightMode] it checks the app's own choice instead.
  *
- * @return True if dark mode is always on, false if it is off or follows a schedule, even while the schedule has it on.
+ * @return True if dark mode is on, false otherwise.
  */
+@Suppress("UnusedReceiverParameter")
 fun Context.isSystemInDarkMode(): Boolean {
-    val uiModeManager = getSystemService<UiModeManager>()
-    return uiModeManager?.nightMode == UiModeManager.MODE_NIGHT_YES
+    return (Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 }
 
 /**
