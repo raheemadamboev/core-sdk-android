@@ -1,10 +1,10 @@
-# Spec Delta
+# dark-mode Specification
 
 ## Purpose
 
 Lets apps ask whether the system is in dark mode right now, and separately whether their own screen is, because an app can choose a theme that differs from the system's.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Check the current state of the system
 The library SHALL offer a check that tells whether the system is in dark mode at the moment of the call, whatever turned dark mode on or off.
